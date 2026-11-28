@@ -790,3 +790,23 @@ output "airport_drupal_hosting_url" {
   description = "Firebase Hosting URL"
   value       = module.apps.airport_drupal_hosting_url
 }
+
+output "pxml_wif_provider" {
+  description = "WIF_PROVIDER for pxml-website repo GitHub secrets"
+  value       = module.apps.pxml_wif_provider
+}
+
+output "pxml_gcp_sa_email" {
+  description = "GCP_SA_EMAIL for pxml-website repo GitHub secrets"
+  value       = module.apps.pxml_gcp_sa_email
+}
+
+output "pxml_cloud_run_url" {
+  description = "pxml playground Cloud Run service URL"
+  value       = module.apps.pxml_cloud_run_url
+}
+
+output "pxml_hosting_url" {
+  description = "pxml Firebase Hosting URL"
+  value       = module.apps.pxml_hosting_url
+}
