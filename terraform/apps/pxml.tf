@@ -18,7 +18,7 @@ module "pxml_hosting" {
   source = "../modules/hosting"
 
   project_id = var.project_id
-  site_id    = "pxml"
+  site_id    = "pxml-junaid"
 }
 
 module "pxml_cloud_run" {
