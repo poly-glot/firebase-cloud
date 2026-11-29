@@ -44,3 +44,18 @@ resource "google_firebase_hosting_custom_domain" "pxml" {
 
   wait_dns_verification = false
 }
+
+resource "google_cloud_scheduler_job" "pxml_keepwarm" {
+  project          = var.project_id
+  region           = var.region
+  name             = "pxml-playground-keepwarm"
+  description      = "Pings the pxml playground every 10 minutes so Cloud Run keeps an instance warm"
+  schedule         = "*/10 * * * *"
+  time_zone        = "UTC"
+  attempt_deadline = "60s"
+
+  http_target {
+    uri         = "${module.pxml_cloud_run.service_url}/playground/"
+    http_method = "GET"
+  }
+}
