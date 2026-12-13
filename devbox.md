@@ -22,6 +22,7 @@ minutes. It installs:
 - Node 22, gh and tmux
 - Deno 2.5.6, Claude Code, Rust, .NET (LTS), SDKMAN with Java 21 and Maven, and
   Zig 0.17.1
+- kubectl 1.36.1, helm 4.3.3 and the OCI CLI 3.36.0
 
 Add the three secret values once, from your own machine. Paste each value at the
 prompt, then press Ctrl-D:
