@@ -97,6 +97,14 @@ if [ "$(id -un)" = dev ]; then
       gcloud secrets versions access latest --secret=devbox-oci-config >"$OCI_CLI_CONFIG_FILE" 2>/dev/null
     )
   fi
+  export DOCKER_CONFIG=/dev/shm/devbox-docker
+  if [ ! -s "$DOCKER_CONFIG/config.json" ]; then
+    (
+      umask 077
+      mkdir -p "$DOCKER_CONFIG"
+      gcloud secrets versions access latest --secret=devbox-docker-config >"$DOCKER_CONFIG/config.json" 2>/dev/null
+    )
+  fi
 fi
 PROFILE
 }
