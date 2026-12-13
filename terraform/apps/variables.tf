@@ -124,3 +124,9 @@ variable "hf_token" {
   type        = string
   sensitive   = true
 }
+
+variable "devbox_alert_email" {
+  description = "Address that receives dev box price and preemption alerts"
+  type        = string
+  sensitive   = true
+}

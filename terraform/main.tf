@@ -126,5 +126,7 @@ module "apps" {
   gemini_api_key      = var.gemini_api_key
   hf_token            = var.hf_token
 
+  devbox_alert_email = var.devbox_alert_email
+
   depends_on = [module.project_setup]
 }
