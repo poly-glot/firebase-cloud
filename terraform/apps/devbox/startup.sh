@@ -168,7 +168,7 @@ if [ ! -d "$HOME/.sdkman" ]; then
 fi
 set +u
 . "$HOME/.sdkman/bin/sdkman-init.sh"
-ls "$HOME/.sdkman/candidates/java" 2>/dev/null | grep -q '^21\.' || sdk install java "$(sdk list java | grep -o '21\.[0-9.]*-tem' | sort -V | tail -1)"
+ls "$HOME/.sdkman/candidates/java" 2>/dev/null | grep -q '^21\.' || sdk install java "$(sdk list java | awk -F'|' '{gsub(/ /, "", $4)} $4 ~ /^21\..*-tem$/ {print $4}' | sort -V | tail -1)"
 set -u
 
 if [ ! -x "$HOME/.local/zig/zig" ]; then
