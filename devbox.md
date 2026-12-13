@@ -106,3 +106,12 @@ month.
 
 4. When the new box works, remove the old zone from `devbox_zones` in another
    pull request. Merging it deletes the old VM and its disk.
+
+## Operator account
+
+`devbox-operator` is a service account for driving the dev box from a laptop
+without your own gcloud login. On this VM only, it can get, start and stop the
+VM, read its serial log, tunnel through IAP and log in with OS Login as an
+admin. It has no other access. `terraform/apps/devbox-operator.tf` defines it,
+and the `devbox` Claude agent on the Mac uses it from its own gcloud config
+directory, `~/.config/gcloud-devbox`.
