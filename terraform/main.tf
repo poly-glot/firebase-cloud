@@ -114,7 +114,7 @@ module "apps" {
   amazing_landing_encryption_key      = var.amazing_landing_encryption_key
   amazing_landing_admin_password_hash = var.amazing_landing_admin_password_hash
 
-  openguessr_google_maps_api_key = var.openguessr_google_maps_api_key
+  openguessr_gemini_api_key = var.openguessr_gemini_api_key
 
   c2pa_demo_signer_key   = var.c2pa_demo_signer_key
   c2pa_demo_modal_key    = var.c2pa_demo_modal_key

@@ -32,7 +32,6 @@ module "openguessr_identity" {
     "roles/firebasedatabase.admin",
     "roles/firebaseauth.admin",
     "roles/secretmanager.secretAccessor",
-    "roles/aiplatform.user",
   ]
 }
 
@@ -62,6 +61,20 @@ resource "google_apikeys_key" "openguessr_maps_web" {
     api_targets {
       service = "maps-embed-backend.googleapis.com"
     }
+    api_targets {
+      service = "street-view-image-backend.googleapis.com"
+    }
+  }
+}
+
+# ── Maps API Key (Server) ───────────────────────────────────
+resource "google_apikeys_key" "openguessr_maps_server" {
+  provider     = google-beta
+  project      = var.project_id
+  name         = "openguessr-maps-server"
+  display_name = "OpenGuessr Maps Server"
+
+  restrictions {
     api_targets {
       service = "street-view-image-backend.googleapis.com"
     }
@@ -103,7 +116,44 @@ resource "google_secret_manager_secret" "openguessr_google_maps_api_key" {
 
 resource "google_secret_manager_secret_version" "openguessr_google_maps_api_key" {
   secret      = google_secret_manager_secret.openguessr_google_maps_api_key.id
-  secret_data = var.openguessr_google_maps_api_key
+  secret_data = google_apikeys_key.openguessr_maps_server.key_string
+}
+
+# ── Secrets: Gemini API Key ─────────────────────────────────
+resource "google_secret_manager_secret" "openguessr_gemini_api_key" {
+  project   = var.project_id
+  secret_id = "openguessr-GEMINI_API_KEY"
+
+  replication {
+    auto {}
+  }
+
+  labels = {
+    app = "openguessr"
+  }
+}
+
+resource "google_secret_manager_secret_version" "openguessr_gemini_api_key" {
+  secret      = google_secret_manager_secret.openguessr_gemini_api_key.id
+  secret_data = var.openguessr_gemini_api_key
+}
+
+resource "google_secret_manager_secret_iam_member" "openguessr_gemini_key_runtime_access" {
+  project   = var.project_id
+  secret_id = google_secret_manager_secret.openguessr_gemini_api_key.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${module.openguessr_identity.runtime_sa_email}"
+
+  depends_on = [module.openguessr_identity]
+}
+
+resource "google_secret_manager_secret_iam_member" "openguessr_gemini_key_cicd_admin" {
+  project   = var.project_id
+  secret_id = google_secret_manager_secret.openguessr_gemini_api_key.secret_id
+  role      = "roles/secretmanager.admin"
+  member    = "serviceAccount:${module.openguessr_identity.ci_cd_sa_email}"
+
+  depends_on = [module.openguessr_identity]
 }
 
 # Allow the runtime SA to sign blobs as itself. Required by
