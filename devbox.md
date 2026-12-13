@@ -1,0 +1,108 @@
+# Cloud dev box
+
+A spot VM for day-to-day development, defined in `terraform/apps/devbox.tf`.
+
+- **Machine:** `c3-standard-8` (8 vCPU, 32 GiB) in Milan, `europe-west8-b`. The
+  spot price was $33.88 a month on 2026-12-13.
+- **Disks:** a 30 GiB boot disk that can be thrown away, and a 100 GiB pd-ssd
+  data disk mounted at `/home`. The data disk holds every project, every
+  toolchain and Docker's storage.
+- **Snapshots:** the data disk is snapshotted every 4 hours and each snapshot is
+  kept for 3 days. Snapshots are stored in the `eu` multi-region, so they can be
+  restored in any EU region.
+- **Preemption:** when Google needs the capacity back, the VM stops and keeps
+  its disks. It does not start again on its own.
+
+## First start
+
+The startup script installs everything on the first boot, which takes about 10
+minutes. It installs:
+
+- Docker, Chrome, Xfce, TigerVNC and noVNC
+- Node 22, gh and tmux
+- Deno 2.5.6, Claude Code, Rust, .NET (LTS), SDKMAN with Java 21 and Zig 0.17.1
+
+Add the three secret values once, from your own machine. Paste each value at the
+prompt, then press Ctrl-D:
+
+```sh
+gcloud secrets versions add devbox-claude-token --data-file=-
+gcloud secrets versions add devbox-github-token --data-file=-
+gcloud secrets versions add devbox-vnc-password --data-file=-
+```
+
+- The Claude token comes from `claude setup-token`.
+- The GitHub token is a fine-grained token with Contents, Pull requests and
+  Workflows read and write, and Actions and Metadata read.
+- The VNC password is cut to 8 characters by VNC itself.
+
+The tokens are read into the shell at login and never written to disk.
+
+## Connect
+
+```sh
+gcloud compute ssh devbox-europe-west8-b --zone europe-west8-b --tunnel-through-iap
+sudo -iu dev
+```
+
+For the desktop, open the tunnel and leave it running:
+
+```sh
+gcloud compute start-iap-tunnel devbox-europe-west8-b 6080 --local-host-port=localhost:6080 --zone europe-west8-b
+```
+
+Then open <http://localhost:6080/vnc.html> in your browser.
+
+Only Google's IAP range can reach ports 22 and 6080. All other inbound traffic
+to the dev box is denied, including the default network's open SSH and RDP
+rules.
+
+## Start, stop and alerts
+
+```sh
+gcloud compute instances start devbox-europe-west8-b --zone europe-west8-b
+gcloud compute instances stop devbox-europe-west8-b --zone europe-west8-b
+```
+
+You get an email when:
+
+- the daily price check (07:00 UTC) finds the spot price more than 10% above
+  the expected price, or the check itself fails;
+- Google preempts the dev box.
+
+## Move to another zone
+
+Move when the dev box will not start because the zone has no spot capacity.
+Try the other Milan zone, `europe-west8-c`, first. Next is Belgium,
+`europe-west1-b`, where an `n4-standard-8` with a Hyperdisk Balanced disk cost
+$37.84 a month on 2026-12-13. The Netherlands is a last resort, at $57.64 a
+month.
+
+1. Take a fresh snapshot of the data disk, so nothing since the last scheduled
+   one is lost. This works while the VM is stopped:
+
+   ```sh
+   gcloud compute snapshots create devbox-move-$(date +%Y%m%d%H%M) \
+     --source-disk devbox-data-europe-west8-b --source-disk-zone europe-west8-b \
+     --storage-location eu
+   ```
+
+2. In `terraform/apps/devbox.tf`, add the new zone to `devbox_zones` with that
+   snapshot's name, and open a pull request:
+
+   ```hcl
+   devbox_zones = {
+     "europe-west8-b" = null
+     "europe-west1-b" = "devbox-move-202612131200"
+   }
+   ```
+
+   A region without an entry in `devbox_profiles` needs one first, with its
+   machine type, disk type and the two spot SKU ids from the Cloud Billing
+   Catalog.
+
+3. Merge the pull request. The pipeline creates a new data disk from the
+   snapshot and a new VM in that zone. The old disk is left as it was.
+
+4. When the new box works, remove the old zone from `devbox_zones` in another
+   pull request. Merging it deletes the old VM and its disk.
