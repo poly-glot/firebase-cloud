@@ -20,7 +20,8 @@ minutes. It installs:
 
 - Docker, Chrome, Xfce, TigerVNC and noVNC
 - Node 22, gh and tmux
-- Deno 2.5.6, Claude Code, Rust, .NET (LTS), SDKMAN with Java 21 and Zig 0.17.1
+- Deno 2.5.6, Claude Code, Rust, .NET (LTS), SDKMAN with Java 21 and Maven, and
+  Zig 0.17.1
 
 Add the three secret values once, from your own machine. Paste each value at the
 prompt, then press Ctrl-D:
