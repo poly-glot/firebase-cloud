@@ -83,8 +83,8 @@ variable "amazing_landing_admin_password_hash" {
 # ─────────────────────────────────────────────────────────────
 # OpenGuessr Secrets
 # ─────────────────────────────────────────────────────────────
-variable "openguessr_google_maps_api_key" {
-  description = "Google Maps API key for OpenGuessr Street View"
+variable "openguessr_gemini_api_key" {
+  description = "Google AI Studio key (MY_JUNAIDART_GEMINI) the OpenGuessr places job calls Gemini with"
   type        = string
   sensitive   = true
 }
