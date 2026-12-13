@@ -94,6 +94,7 @@ write_desktop_units() {
 #!/bin/bash
 set -euo pipefail
 export PATH=/snap/bin:$PATH
+export CLOUDSDK_CONFIG=/root/.config/gcloud
 install -d -m 0700 -o dev -g dev /run/devbox
 gcloud secrets versions access latest --secret=devbox-vnc-password | vncpasswd -f >/run/devbox/vncpasswd
 chown dev:dev /run/devbox/vncpasswd
