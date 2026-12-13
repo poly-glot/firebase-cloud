@@ -49,6 +49,12 @@ key) and `devbox-oci-config` (that profile, with `key_file` set to
 `/dev/shm/devbox-oci`, which lives in memory and is gone after a reboot, and
 `OCI_CLI_CONFIG_FILE` points there.
 
+Docker reads its config from `/dev/shm/devbox-docker`, unpacked at login from
+`devbox-docker-config`. It holds the `lhr.ocir.io` login the cluster's
+`ocirsecret` pull secret uses, so `docker pull lhr.ocir.io/lrhvckxzwf3l/...`
+works. The cluster runs on arm64 nodes, so pull its images with
+`--platform linux/arm64`.
+
 kubectl reads `~/.kube/config`. Create it once on a new box, with the cluster's
 id from `oci ce cluster list --compartment-id <tenancy-ocid>`:
 
