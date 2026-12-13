@@ -22,6 +22,7 @@ minutes. It installs:
 - Node 22, gh and tmux
 - Deno 2.5.6, Claude Code, Rust, .NET (LTS), SDKMAN with Java 21 and Maven, and
   Zig 0.17.1
+- kubectl 1.36.1, helm 4.3.3 and the OCI CLI 3.36.0
 
 Add the three secret values once, from your own machine. Paste each value at the
 prompt, then press Ctrl-D:
@@ -38,6 +39,23 @@ gcloud secrets versions add devbox-vnc-password --data-file=-
 - The VNC password is cut to 8 characters by VNC itself.
 
 The tokens are read into the shell at login and never written to disk.
+
+## Oracle Cloud and Kubernetes
+
+The box uses your OCI `DEFAULT` profile, so it has the same Oracle Cloud and
+cluster rights as you. Two secrets hold it: `devbox-oci-api-key` (the private
+key) and `devbox-oci-config` (that profile, with `key_file` set to
+`/dev/shm/devbox-oci/oci_api_key.pem`). At login they are unpacked into
+`/dev/shm/devbox-oci`, which lives in memory and is gone after a reboot, and
+`OCI_CLI_CONFIG_FILE` points there.
+
+kubectl reads `~/.kube/config`. Create it once on a new box, with the cluster's
+id from `oci ce cluster list --compartment-id <tenancy-ocid>`:
+
+```sh
+oci ce cluster create-kubeconfig --cluster-id <cluster-ocid> --file ~/.kube/config \
+  --region uk-london-1 --token-version 2.0.0 --kube-endpoint PUBLIC_ENDPOINT
+```
 
 ## Connect
 

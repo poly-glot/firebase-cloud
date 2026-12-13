@@ -33,7 +33,7 @@ locals {
 
   devbox_regions = toset([for site in local.devbox_sites : site.region])
 
-  devbox_secrets = toset(["devbox-claude-token", "devbox-github-token", "devbox-vnc-password"])
+  devbox_secrets = toset(["devbox-claude-token", "devbox-github-token", "devbox-oci-api-key", "devbox-oci-config", "devbox-vnc-password"])
 
   devbox_labels = { app = "devbox" }
 }

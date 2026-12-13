@@ -9,6 +9,9 @@ DATA_DISK=/dev/disk/by-id/google-devbox-data
 SYSTEM_MARKER=/var/lib/devbox/system-v1
 DENO_VERSION=v2.5.6
 ZIG_VERSION=0.17.1
+KUBECTL_VERSION=v1.36.1
+HELM_VERSION=v4.3.3
+OCI_CLI_VERSION=3.36.0
 
 mount_data_disk() {
   blkid "$DATA_DISK" >/dev/null || mkfs.ext4 -q -m 0 -L devbox-data "$DATA_DISK"
@@ -85,6 +88,15 @@ if [ "$(id -un)" = dev ]; then
   [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ] && . "$SDKMAN_DIR/bin/sdkman-init.sh"
   export CLAUDE_CODE_OAUTH_TOKEN="$(gcloud secrets versions access latest --secret=devbox-claude-token 2>/dev/null)"
   export GH_TOKEN="$(gcloud secrets versions access latest --secret=devbox-github-token 2>/dev/null)"
+  export OCI_CLI_CONFIG_FILE=/dev/shm/devbox-oci/config
+  if [ ! -s "$OCI_CLI_CONFIG_FILE" ]; then
+    (
+      umask 077
+      mkdir -p /dev/shm/devbox-oci
+      gcloud secrets versions access latest --secret=devbox-oci-api-key >/dev/shm/devbox-oci/oci_api_key.pem 2>/dev/null
+      gcloud secrets versions access latest --secret=devbox-oci-config >"$OCI_CLI_CONFIG_FILE" 2>/dev/null
+    )
+  fi
 fi
 PROFILE
 }
@@ -150,10 +162,13 @@ UNIT
 }
 
 install_user_toolchains() {
-  sudo -iu "$DEV_USER" bash -s -- "$DENO_VERSION" "$ZIG_VERSION" <<'TOOLCHAINS'
+  sudo -iu "$DEV_USER" bash -s -- "$DENO_VERSION" "$ZIG_VERSION" "$KUBECTL_VERSION" "$HELM_VERSION" "$OCI_CLI_VERSION" <<'TOOLCHAINS'
 set -euo pipefail
 deno_version=$1
 zig_version=$2
+kubectl_version=$3
+helm_version=$4
+oci_cli_version=$5
 
 [ -x "$HOME/.deno/bin/deno" ] || curl -fsSL https://deno.land/install.sh | sh -s -- -y "$deno_version"
 
@@ -177,6 +192,30 @@ if [ ! -x "$HOME/.local/zig/zig" ]; then
   mkdir -p "$HOME/.local/zig"
   curl -fsSL "https://ziglang.org/download/$zig_version/zig-x86_64-linux-$zig_version.tar.xz" | tar -xJ --strip-components=1 -C "$HOME/.local/zig"
 fi
+mkdir -p "$HOME/.local/bin"
+
+if [ ! -x "$HOME/.local/bin/kubectl" ]; then
+  workdir=$(mktemp -d)
+  curl -fsSL -o "$workdir/kubectl" "https://dl.k8s.io/release/$kubectl_version/bin/linux/amd64/kubectl"
+  echo "$(curl -fsSL "https://dl.k8s.io/release/$kubectl_version/bin/linux/amd64/kubectl.sha256")  $workdir/kubectl" | sha256sum -c -
+  install -m 755 "$workdir/kubectl" "$HOME/.local/bin/kubectl"
+  rm -rf "$workdir"
+fi
+
+if [ ! -x "$HOME/.local/bin/helm" ]; then
+  workdir=$(mktemp -d)
+  curl -fsSL -o "$workdir/helm.tar.gz" "https://get.helm.sh/helm-$helm_version-linux-amd64.tar.gz"
+  echo "$(curl -fsSL "https://get.helm.sh/helm-$helm_version-linux-amd64.tar.gz.sha256sum" | cut -d' ' -f1)  $workdir/helm.tar.gz" | sha256sum -c -
+  tar -xzf "$workdir/helm.tar.gz" -C "$workdir" linux-amd64/helm
+  install -m 755 "$workdir/linux-amd64/helm" "$HOME/.local/bin/helm"
+  rm -rf "$workdir"
+fi
+
+if [ ! -x "$HOME/.local/oci-cli/bin/oci" ]; then
+  python3 -m venv "$HOME/.local/oci-cli"
+  "$HOME/.local/oci-cli/bin/pip" install -q "oci-cli==$oci_cli_version"
+fi
+ln -sf "$HOME/.local/oci-cli/bin/oci" "$HOME/.local/bin/oci"
 TOOLCHAINS
 }
 
