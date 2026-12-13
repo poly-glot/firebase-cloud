@@ -88,6 +88,15 @@ if [ "$(id -un)" = dev ]; then
   [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ] && . "$SDKMAN_DIR/bin/sdkman-init.sh"
   export CLAUDE_CODE_OAUTH_TOKEN="$(gcloud secrets versions access latest --secret=devbox-claude-token 2>/dev/null)"
   export GH_TOKEN="$(gcloud secrets versions access latest --secret=devbox-github-token 2>/dev/null)"
+  export OCI_CLI_CONFIG_FILE=/dev/shm/devbox-oci/config
+  if [ ! -s "$OCI_CLI_CONFIG_FILE" ]; then
+    (
+      umask 077
+      mkdir -p /dev/shm/devbox-oci
+      gcloud secrets versions access latest --secret=devbox-oci-api-key >/dev/shm/devbox-oci/oci_api_key.pem 2>/dev/null
+      gcloud secrets versions access latest --secret=devbox-oci-config >"$OCI_CLI_CONFIG_FILE" 2>/dev/null
+    )
+  fi
 fi
 PROFILE
 }
