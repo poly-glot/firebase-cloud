@@ -87,7 +87,7 @@ if [ "$(id -un)" = dev ] && [ -z "${DEVBOX_PROFILE:-}" ]; then
   export DOTNET_ROOT="$HOME/.dotnet"
   export SDKMAN_DIR="$HOME/.sdkman"
   [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ] && . "$SDKMAN_DIR/bin/sdkman-init.sh"
-  export CLAUDE_CODE_OAUTH_TOKEN="$(gcloud secrets versions access latest --secret=devbox-claude-token 2>/dev/null)"
+  [ -s "$HOME/.claude/.credentials.json" ] || export CLAUDE_CODE_OAUTH_TOKEN="$(gcloud secrets versions access latest --secret=devbox-claude-token 2>/dev/null)"
   export GH_TOKEN="$(gcloud secrets versions access latest --secret=devbox-github-token 2>/dev/null)"
   export OCI_CLI_CONFIG_FILE=/dev/shm/devbox-oci/config
   if [ ! -s "$OCI_CLI_CONFIG_FILE" ]; then
