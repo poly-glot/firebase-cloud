@@ -81,7 +81,8 @@ configure_git() {
 
 write_login_profile() {
   cat >/etc/profile.d/devbox.sh <<'PROFILE'
-if [ "$(id -un)" = dev ]; then
+if [ "$(id -un)" = dev ] && [ -z "${DEVBOX_PROFILE:-}" ]; then
+  export DEVBOX_PROFILE=1
   export PATH="$HOME/.local/bin:$HOME/.deno/bin:$HOME/.cargo/bin:$HOME/.dotnet:$HOME/.dotnet/tools:$HOME/.local/zig:$PATH"
   export DOTNET_ROOT="$HOME/.dotnet"
   export SDKMAN_DIR="$HOME/.sdkman"
@@ -107,6 +108,7 @@ if [ "$(id -un)" = dev ]; then
   fi
 fi
 PROFILE
+  grep -q 'profile.d/devbox.sh' /etc/bash.bashrc || echo '[ -r /etc/profile.d/devbox.sh ] && . /etc/profile.d/devbox.sh' >>/etc/bash.bashrc
 }
 
 write_desktop_units() {
