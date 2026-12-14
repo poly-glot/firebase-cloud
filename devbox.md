@@ -40,6 +40,14 @@ gcloud secrets versions add devbox-vnc-password --data-file=-
 
 The tokens are read into the shell at login and never written to disk.
 
+## Claude sign-in and Chrome
+
+Claude in Chrome needs a claude.ai sign-in; it refuses the long-lived
+`devbox-claude-token`. Once `dev` has signed in with `/login` (stored in
+`~/.claude/.credentials.json` on the data disk), login shells stop exporting
+`CLAUDE_CODE_OAUTH_TOKEN`, so new sessions use the sign-in and can drive the
+box's Chrome. The token stays as the fallback for a box that hasn't signed in.
+
 ## Oracle Cloud and Kubernetes
 
 The box uses your OCI `DEFAULT` profile, so it has the same Oracle Cloud and
