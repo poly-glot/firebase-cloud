@@ -181,7 +181,7 @@ resource "google_compute_instance" "devbox" {
     initialize_params {
       image  = "ubuntu-os-cloud/ubuntu-2404-lts-amd64"
       labels = local.devbox_labels
-      size   = 30
+      size   = 60
       type   = each.value.disk_type
     }
   }
