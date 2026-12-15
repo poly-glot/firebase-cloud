@@ -66,6 +66,19 @@ module "project_setup" {
 
   project_id = var.project_id
   region     = var.region
+
+  authorized_domains = [
+    "amazing-landing--staging-1yekubu6.web.app",
+    "azadi--staging-iqlbgsw6.web.app",
+    "azadi-go--staging-cnvooxav.web.app",
+    "azadi-helidon--staging-zhykn71q.web.app",
+    "drive.junaid.guru",
+    "fir-cloud-491613.firebaseapp.com",
+    "fir-cloud-491613.web.app",
+    "hooklab.junaid.guru",
+    "mocktail.junaid.guru",
+    "personal-drive-junaid.web.app",
+  ]
 }
 
 # ─────────────────────────────────────────────────────────────

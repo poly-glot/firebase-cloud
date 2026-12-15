@@ -810,3 +810,13 @@ output "pxml_hosting_url" {
   description = "pxml Firebase Hosting URL"
   value       = module.apps.pxml_hosting_url
 }
+
+output "personal_drive_wif_provider" {
+  description = "WIF_PROVIDER for personal-drive repo GitHub secrets"
+  value       = module.apps.personal_drive_wif_provider
+}
+
+output "personal_drive_gcp_sa_email" {
+  description = "GCP_SA_EMAIL for personal-drive repo GitHub secrets"
+  value       = module.apps.personal_drive_gcp_sa_email
+}
