@@ -94,3 +94,9 @@ variable "request_timeout" {
   type        = string
   default     = "300s"
 }
+
+variable "max_request_concurrency" {
+  description = "Requests one instance takes at once. Null keeps the Cloud Run default."
+  type        = number
+  default     = null
+}
