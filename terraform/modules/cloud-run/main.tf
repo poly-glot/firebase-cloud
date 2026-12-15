@@ -72,7 +72,7 @@ resource "google_cloud_run_v2_service" "default" {
       }
     }
 
-    timeout               = "300s"
+    timeout               = var.request_timeout
     execution_environment = "EXECUTION_ENVIRONMENT_GEN2"
   }
 

@@ -88,3 +88,9 @@ variable "allow_unauthenticated" {
   type        = bool
   default     = true
 }
+
+variable "request_timeout" {
+  description = "Longest time one request may run, such as a large streamed download"
+  type        = string
+  default     = "300s"
+}
