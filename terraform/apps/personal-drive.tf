@@ -116,6 +116,7 @@ module "personal_drive_cloud_run" {
 
   env_vars = {
     ALLOWED_EMAIL        = "junaidart@gmail.com"
+    ALLOWED_GOOGLE_ID    = "116939459775334600112"
     BUCKET               = google_storage_bucket.personal_drive.name
     FIREBASE_API_KEY     = data.google_firebase_web_app_config.personal_drive.api_key
     FIREBASE_AUTH_DOMAIN = data.google_firebase_web_app_config.personal_drive.auth_domain
