@@ -864,3 +864,29 @@ output "personal_drive_gcp_sa_email" {
   description = "GCP_SA_EMAIL for personal-drive repo GitHub secrets"
   value       = module.personal_drive_identity.ci_cd_sa_email
 }
+
+# ── zig-directory Outputs ──────────────────────────────────
+output "zig_directory_wif_provider" {
+  description = "WIF_PROVIDER for zig-directory-cloudrun repo GitHub secrets"
+  value       = module.zig_directory_identity.wif_provider
+}
+
+output "zig_directory_gcp_sa_email" {
+  description = "GCP_SA_EMAIL for zig-directory-cloudrun repo GitHub secrets"
+  value       = module.zig_directory_identity.ci_cd_sa_email
+}
+
+output "zig_directory_hosting_url" {
+  description = "zig-directory Firebase Hosting URL"
+  value       = module.zig_directory_hosting.site_url
+}
+
+output "zig_directory_web_url" {
+  description = "zig-directory web front Cloud Run URL"
+  value       = module.zig_directory_web.service_url
+}
+
+output "zig_directory_snapshots_bucket" {
+  description = "Bucket holding the zig-directory snapshot generations"
+  value       = google_storage_bucket.zig_directory_snapshots.name
+}
