@@ -50,6 +50,25 @@ module "zig_directory_firestore" {
   database_name = "zig-directory"
 }
 
+# Expired sessions, rate-limit counters and OAuth records are
+# refused on read by the app; this only deletes them afterwards.
+resource "google_firestore_field" "zig_directory_expire_at" {
+  for_each = toset([
+    "oauth_clients",
+    "oauth_codes",
+    "oauth_refresh_tokens",
+    "rate_limit",
+    "sessions",
+  ])
+
+  project    = var.project_id
+  database   = module.zig_directory_firestore.database_name
+  collection = each.value
+  field      = "expireAt"
+
+  ttl_config {}
+}
+
 module "zig_directory_hosting" {
   source = "../modules/hosting"
 
