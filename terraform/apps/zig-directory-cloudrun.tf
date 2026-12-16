@@ -2,12 +2,20 @@
 # zig-directory on Cloud Run
 # ─────────────────────────────────────────────────────────────
 # The web directory at directory.junaid.guru, rebuilt so nothing
-# runs between visits. A Deno front is public; the Zig reader and
-# search services take calls only from the front's service
-# account. The snapshot files live in a private bucket.
+# runs between visits. A Deno front is public; the Zig reader,
+# search and writer services take calls only from the front's
+# service account. The snapshot files live in a private bucket,
+# writes go to a change log in Firestore, and a nightly job
+# merges the log into the next snapshot.
 # ─────────────────────────────────────────────────────────────
 
 locals {
+  zig_directory_firestore_env = {
+    FIRESTORE_DATABASE = module.zig_directory_firestore.database_name
+    FIRESTORE_ENDPOINT = "https://firestore.googleapis.com"
+    FIRESTORE_PROJECT  = var.project_id
+  }
+
   zig_directory_startup_probe = {
     failure_threshold     = 30
     initial_delay_seconds = 0
@@ -28,6 +36,7 @@ module "zig_directory_identity" {
 
   runtime_roles = [
     "roles/cloudtrace.agent",
+    "roles/datastore.user",
     "roles/logging.logWriter",
     "roles/monitoring.metricWriter",
   ]
@@ -81,9 +90,9 @@ module "zig_directory_reader" {
   max_request_concurrency = 64
   startup_probe           = local.zig_directory_startup_probe
 
-  env_vars = {
+  env_vars = merge(local.zig_directory_firestore_env, {
     BUCKET = google_storage_bucket.zig_directory_snapshots.name
-  }
+  })
 
   depends_on = [module.zig_directory_identity]
 }
@@ -101,11 +110,31 @@ module "zig_directory_search" {
   max_request_concurrency = 4
   startup_probe           = local.zig_directory_startup_probe
 
-  env_vars = {
+  env_vars = merge(local.zig_directory_firestore_env, {
     BUCKET      = google_storage_bucket.zig_directory_snapshots.name
     MAX_WAITING = "8"
     WORKERS     = "4"
-  }
+  })
+
+  depends_on = [module.zig_directory_identity]
+}
+
+module "zig_directory_writer" {
+  source = "../modules/cloud-run"
+
+  project_id              = var.project_id
+  region                  = var.region
+  service_name            = "zig-directory-writer"
+  service_account_email   = module.zig_directory_identity.runtime_sa_email
+  allow_unauthenticated   = false
+  health_path             = "/status"
+  max_instances           = 1
+  max_request_concurrency = 16
+  startup_probe           = local.zig_directory_startup_probe
+
+  env_vars = merge(local.zig_directory_firestore_env, {
+    BUCKET = google_storage_bucket.zig_directory_snapshots.name
+  })
 
   depends_on = [module.zig_directory_identity]
 }
@@ -126,6 +155,44 @@ resource "google_cloud_run_v2_service_iam_member" "zig_directory_search_invoker"
   member   = "serviceAccount:${module.zig_directory_identity.runtime_sa_email}"
 }
 
+resource "google_cloud_run_v2_service_iam_member" "zig_directory_writer_invoker" {
+  project  = var.project_id
+  location = var.region
+  name     = module.zig_directory_writer.service_name
+  role     = "roles/run.invoker"
+  member   = "serviceAccount:${module.zig_directory_identity.runtime_sa_email}"
+}
+
+resource "random_password" "zig_directory_seed_admin" {
+  length  = 32
+  special = false
+}
+
+resource "google_secret_manager_secret" "zig_directory_seed_admin_password" {
+  project   = var.project_id
+  secret_id = "zig-directory-seed-admin-password"
+
+  replication {
+    auto {}
+  }
+
+  labels = {
+    app = "zig-directory"
+  }
+}
+
+resource "google_secret_manager_secret_version" "zig_directory_seed_admin_password" {
+  secret      = google_secret_manager_secret.zig_directory_seed_admin_password.id
+  secret_data = random_password.zig_directory_seed_admin.result
+}
+
+resource "google_secret_manager_secret_iam_member" "zig_directory_seed_admin_password_read" {
+  project   = var.project_id
+  secret_id = google_secret_manager_secret.zig_directory_seed_admin_password.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${module.zig_directory_identity.runtime_sa_email}"
+}
+
 module "zig_directory_web" {
   source = "../modules/cloud-run"
 
@@ -137,12 +204,135 @@ module "zig_directory_web" {
   max_instances         = 4
   startup_probe         = local.zig_directory_startup_probe
 
-  env_vars = {
-    GOOGLE_ID_TOKENS = "1"
-    KV_PATH          = "/tmp/kv.sqlite"
-    READER_URL       = module.zig_directory_reader.service_url
-    SEARCH_URL       = module.zig_directory_search.service_url
+  env_vars = merge(local.zig_directory_firestore_env, {
+    GOOGLE_ID_TOKENS    = "1"
+    KV_PATH             = "/tmp/kv.sqlite"
+    READER_URL          = module.zig_directory_reader.service_url
+    SEARCH_URL          = module.zig_directory_search.service_url
+    SEED_ADMIN_EMAIL    = "admin@directory.junaid.guru"
+    SEED_ADMIN_USERNAME = "admin"
+    WRITER_URL          = module.zig_directory_writer.service_url
+  })
+
+  secret_env_vars = {
+    SEED_ADMIN_PASSWORD = google_secret_manager_secret.zig_directory_seed_admin_password.secret_id
   }
 
-  depends_on = [module.zig_directory_identity]
+  depends_on = [
+    module.zig_directory_identity,
+    google_secret_manager_secret_iam_member.zig_directory_seed_admin_password_read,
+    google_secret_manager_secret_version.zig_directory_seed_admin_password,
+  ]
+}
+
+# ── Merge job ───────────────────────────────────────────────
+# Folds the change log into the next snapshot generation. It is
+# the only identity that may write snapshot files at run time.
+
+resource "google_service_account" "zig_directory_merge" {
+  project      = var.project_id
+  account_id   = "zig-directory-merge"
+  display_name = "zig-directory merge job"
+}
+
+resource "google_project_iam_member" "zig_directory_merge_roles" {
+  for_each = toset([
+    "roles/datastore.user",
+    "roles/logging.logWriter",
+  ])
+
+  project = var.project_id
+  role    = each.value
+  member  = "serviceAccount:${google_service_account.zig_directory_merge.email}"
+}
+
+resource "google_storage_bucket_iam_member" "zig_directory_snapshots_merge_admin" {
+  bucket = google_storage_bucket.zig_directory_snapshots.name
+  role   = "roles/storage.objectAdmin"
+  member = "serviceAccount:${google_service_account.zig_directory_merge.email}"
+}
+
+resource "google_cloud_run_v2_job" "zig_directory_merge" {
+  provider = google-beta
+  project  = var.project_id
+  name     = "zig-directory-merge"
+  location = var.region
+
+  deletion_protection = false
+
+  template {
+    template {
+      service_account       = google_service_account.zig_directory_merge.email
+      max_retries           = 0
+      timeout               = "3600s"
+      execution_environment = "EXECUTION_ENVIRONMENT_GEN2"
+
+      containers {
+        image = "us-docker.pkg.dev/cloudrun/container/job:latest"
+
+        dynamic "env" {
+          for_each = merge(local.zig_directory_firestore_env, {
+            BUCKET = google_storage_bucket.zig_directory_snapshots.name
+          })
+          content {
+            name  = env.key
+            value = env.value
+          }
+        }
+
+        resources {
+          limits = {
+            cpu    = "4"
+            memory = "16Gi"
+          }
+        }
+      }
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [template[0].template[0].containers[0].image]
+  }
+
+  depends_on = [
+    google_project_iam_member.zig_directory_merge_roles,
+    google_storage_bucket_iam_member.zig_directory_snapshots_merge_admin,
+  ]
+}
+
+resource "google_cloud_run_v2_job_iam_member" "zig_directory_merge_invoker" {
+  project  = var.project_id
+  location = var.region
+  name     = google_cloud_run_v2_job.zig_directory_merge.name
+  role     = "roles/run.invoker"
+  member   = "serviceAccount:${google_service_account.zig_directory_merge.email}"
+}
+
+resource "google_cloud_scheduler_job" "zig_directory_merge" {
+  project     = var.project_id
+  region      = var.region
+  name        = "zig-directory-merge-nightly"
+  description = "Nightly merge of the zig-directory change log into the next snapshot"
+  schedule    = "15 3 * * *"
+  time_zone   = "UTC"
+
+  http_target {
+    uri         = "https://run.googleapis.com/v2/projects/${var.project_id}/locations/${var.region}/jobs/${google_cloud_run_v2_job.zig_directory_merge.name}:run"
+    http_method = "POST"
+    body        = base64encode("{}")
+
+    oauth_token {
+      service_account_email = google_service_account.zig_directory_merge.email
+      scope                 = "https://www.googleapis.com/auth/cloud-platform"
+    }
+  }
+
+  retry_config {
+    max_backoff_duration = "300s"
+    max_doublings        = 3
+    min_backoff_duration = "5s"
+    retry_count          = 1
+  }
+
+  depends_on = [google_cloud_run_v2_job_iam_member.zig_directory_merge_invoker]
 }
