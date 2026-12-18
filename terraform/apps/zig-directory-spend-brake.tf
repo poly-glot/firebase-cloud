@@ -8,7 +8,7 @@
 # ─────────────────────────────────────────────────────────────
 
 locals {
-  zig_directory_spend_brake_usd = 18
+  zig_directory_spend_brake_usd = 16
 
   zig_directory_spend_sizes = merge(
     {
