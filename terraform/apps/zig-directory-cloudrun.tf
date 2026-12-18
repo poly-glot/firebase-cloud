@@ -16,6 +16,16 @@ locals {
     FIRESTORE_PROJECT  = var.project_id
   }
 
+  zig_directory_service_size = {
+    vcpu       = 1
+    memory_gib = 0.5
+  }
+
+  zig_directory_merge_size = {
+    vcpu       = 4
+    memory_gib = 16
+  }
+
   zig_directory_startup_probe = {
     failure_threshold     = 30
     initial_delay_seconds = 0
@@ -108,6 +118,8 @@ module "zig_directory_reader" {
   max_instances           = 4
   max_request_concurrency = 64
   startup_probe           = local.zig_directory_startup_probe
+  cpu                     = tostring(local.zig_directory_service_size.vcpu)
+  memory                  = "${local.zig_directory_service_size.memory_gib * 1024}Mi"
 
   env_vars = merge(local.zig_directory_firestore_env, {
     BUCKET = google_storage_bucket.zig_directory_snapshots.name
@@ -122,12 +134,15 @@ module "zig_directory_search" {
   project_id              = var.project_id
   region                  = var.region
   service_name            = "zig-directory-search"
+  cpu_idle                = false
   service_account_email   = module.zig_directory_identity.runtime_sa_email
   allow_unauthenticated   = false
   health_path             = "/status"
   max_instances           = 4
   max_request_concurrency = 4
   startup_probe           = local.zig_directory_startup_probe
+  cpu                     = tostring(local.zig_directory_service_size.vcpu)
+  memory                  = "${local.zig_directory_service_size.memory_gib * 1024}Mi"
 
   env_vars = merge(local.zig_directory_firestore_env, {
     BUCKET      = google_storage_bucket.zig_directory_snapshots.name
@@ -144,12 +159,15 @@ module "zig_directory_facts" {
   project_id              = var.project_id
   region                  = var.region
   service_name            = "zig-directory-facts"
+  cpu_idle                = false
   service_account_email   = module.zig_directory_identity.runtime_sa_email
   allow_unauthenticated   = false
   health_path             = "/status"
   max_instances           = 4
   max_request_concurrency = 2
   startup_probe           = local.zig_directory_startup_probe
+  cpu                     = tostring(local.zig_directory_service_size.vcpu)
+  memory                  = "${local.zig_directory_service_size.memory_gib * 1024}Mi"
 
   env_vars = merge(local.zig_directory_firestore_env, {
     BUCKET      = google_storage_bucket.zig_directory_snapshots.name
@@ -172,6 +190,8 @@ module "zig_directory_writer" {
   max_instances           = 1
   max_request_concurrency = 16
   startup_probe           = local.zig_directory_startup_probe
+  cpu                     = tostring(local.zig_directory_service_size.vcpu)
+  memory                  = "${local.zig_directory_service_size.memory_gib * 1024}Mi"
 
   env_vars = merge(local.zig_directory_firestore_env, {
     BUCKET    = google_storage_bucket.zig_directory_snapshots.name
@@ -253,6 +273,8 @@ module "zig_directory_web" {
   health_path           = "/healthz"
   max_instances         = 4
   startup_probe         = local.zig_directory_startup_probe
+  cpu                   = tostring(local.zig_directory_service_size.vcpu)
+  memory                = "${local.zig_directory_service_size.memory_gib * 1024}Mi"
 
   env_vars = merge(local.zig_directory_firestore_env, {
     GOOGLE_ID_TOKENS    = "1"
@@ -333,8 +355,8 @@ resource "google_cloud_run_v2_job" "zig_directory_merge" {
 
         resources {
           limits = {
-            cpu    = "4"
-            memory = "16Gi"
+            cpu    = tostring(local.zig_directory_merge_size.vcpu)
+            memory = "${local.zig_directory_merge_size.memory_gib}Gi"
           }
         }
       }

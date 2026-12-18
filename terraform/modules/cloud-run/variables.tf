@@ -39,6 +39,12 @@ variable "cpu" {
   default = "1"
 }
 
+variable "cpu_idle" {
+  description = "Throttle CPU outside requests. False keeps CPU allocated for background work, billed for the instance's whole life."
+  type        = bool
+  default     = true
+}
+
 variable "memory" {
   type    = string
   default = "512Mi"
