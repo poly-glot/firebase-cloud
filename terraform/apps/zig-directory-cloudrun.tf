@@ -122,6 +122,7 @@ module "zig_directory_search" {
   project_id              = var.project_id
   region                  = var.region
   service_name            = "zig-directory-search"
+  cpu_idle                = false
   service_account_email   = module.zig_directory_identity.runtime_sa_email
   allow_unauthenticated   = false
   health_path             = "/status"
@@ -144,6 +145,7 @@ module "zig_directory_facts" {
   project_id              = var.project_id
   region                  = var.region
   service_name            = "zig-directory-facts"
+  cpu_idle                = false
   service_account_email   = module.zig_directory_identity.runtime_sa_email
   allow_unauthenticated   = false
   health_path             = "/status"
