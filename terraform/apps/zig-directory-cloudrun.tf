@@ -3,7 +3,7 @@
 # ─────────────────────────────────────────────────────────────
 # The web directory at directory.junaid.guru, rebuilt so nothing
 # runs between visits. A Deno front is public; the Zig reader,
-# search and writer services take calls only from the front's
+# search, facts and writer services take calls only from the front's
 # service account. The snapshot files live in a private bucket,
 # writes go to a change log in Firestore, and a nightly job
 # merges the log into the next snapshot.
@@ -138,6 +138,28 @@ module "zig_directory_search" {
   depends_on = [module.zig_directory_identity]
 }
 
+module "zig_directory_facts" {
+  source = "../modules/cloud-run"
+
+  project_id              = var.project_id
+  region                  = var.region
+  service_name            = "zig-directory-facts"
+  service_account_email   = module.zig_directory_identity.runtime_sa_email
+  allow_unauthenticated   = false
+  health_path             = "/status"
+  max_instances           = 4
+  max_request_concurrency = 2
+  startup_probe           = local.zig_directory_startup_probe
+
+  env_vars = merge(local.zig_directory_firestore_env, {
+    BUCKET      = google_storage_bucket.zig_directory_snapshots.name
+    MAX_WAITING = "8"
+    WORKERS     = "2"
+  })
+
+  depends_on = [module.zig_directory_identity]
+}
+
 module "zig_directory_writer" {
   source = "../modules/cloud-run"
 
@@ -152,7 +174,8 @@ module "zig_directory_writer" {
   startup_probe           = local.zig_directory_startup_probe
 
   env_vars = merge(local.zig_directory_firestore_env, {
-    BUCKET = google_storage_bucket.zig_directory_snapshots.name
+    BUCKET    = google_storage_bucket.zig_directory_snapshots.name
+    MERGE_JOB = "projects/${var.project_id}/locations/${var.region}/jobs/${google_cloud_run_v2_job.zig_directory_merge.name}"
   })
 
   depends_on = [module.zig_directory_identity]
@@ -170,6 +193,14 @@ resource "google_cloud_run_v2_service_iam_member" "zig_directory_search_invoker"
   project  = var.project_id
   location = var.region
   name     = module.zig_directory_search.service_name
+  role     = "roles/run.invoker"
+  member   = "serviceAccount:${module.zig_directory_identity.runtime_sa_email}"
+}
+
+resource "google_cloud_run_v2_service_iam_member" "zig_directory_facts_invoker" {
+  project  = var.project_id
+  location = var.region
+  name     = module.zig_directory_facts.service_name
   role     = "roles/run.invoker"
   member   = "serviceAccount:${module.zig_directory_identity.runtime_sa_email}"
 }
@@ -226,6 +257,7 @@ module "zig_directory_web" {
   env_vars = merge(local.zig_directory_firestore_env, {
     GOOGLE_ID_TOKENS    = "1"
     KV_PATH             = "/tmp/kv.sqlite"
+    FACTS_URL           = module.zig_directory_facts.service_url
     READER_URL          = module.zig_directory_reader.service_url
     SEARCH_URL          = module.zig_directory_search.service_url
     SEED_ADMIN_EMAIL    = "admin@directory.junaid.guru"
@@ -325,6 +357,16 @@ resource "google_cloud_run_v2_job_iam_member" "zig_directory_merge_invoker" {
   name     = google_cloud_run_v2_job.zig_directory_merge.name
   role     = "roles/run.invoker"
   member   = "serviceAccount:${google_service_account.zig_directory_merge.email}"
+}
+
+# The writer starts the job with an argument override (verify or rebuild).
+# run.invoker lacks run.jobs.runWithOverrides, so this role is bound to the one job.
+resource "google_cloud_run_v2_job_iam_member" "zig_directory_merge_runtime_executor" {
+  project  = var.project_id
+  location = var.region
+  name     = google_cloud_run_v2_job.zig_directory_merge.name
+  role     = "roles/run.jobsExecutorWithOverrides"
+  member   = "serviceAccount:${module.zig_directory_identity.runtime_sa_email}"
 }
 
 resource "google_cloud_scheduler_job" "zig_directory_merge" {
