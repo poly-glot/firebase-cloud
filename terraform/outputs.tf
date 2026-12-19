@@ -820,3 +820,33 @@ output "personal_drive_gcp_sa_email" {
   description = "GCP_SA_EMAIL for personal-drive repo GitHub secrets"
   value       = module.apps.personal_drive_gcp_sa_email
 }
+
+output "visual_claude_wif_provider" {
+  description = "WIF_PROVIDER for visual-claude repo GitHub secrets"
+  value       = module.apps.visual_claude_wif_provider
+}
+
+output "visual_claude_gcp_sa_email" {
+  description = "GCP_SA_EMAIL for visual-claude repo GitHub secrets"
+  value       = module.apps.visual_claude_gcp_sa_email
+}
+
+output "visual_claude_cloud_run_url" {
+  description = "Cloud Run URL for visual-claude"
+  value       = module.apps.visual_claude_cloud_run_url
+}
+
+output "visual_claude_pictures_bucket" {
+  description = "Bucket holding visual-claude pictures"
+  value       = module.apps.visual_claude_pictures_bucket
+}
+
+output "visual_claude_web_app_id" {
+  description = "Firebase web app id for visual-claude"
+  value       = module.apps.visual_claude_web_app_id
+}
+
+output "visual_claude_web_config" {
+  description = "Firebase web config for the visual-claude build"
+  value       = module.apps.visual_claude_web_config
+}

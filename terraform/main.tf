@@ -145,5 +145,8 @@ module "apps" {
 
   devbox_alert_email = var.devbox_alert_email
 
+  visual_claude_owner_email     = var.visual_claude_owner_email
+  visual_claude_owner_google_id = var.visual_claude_owner_google_id
+
   depends_on = [module.project_setup]
 }
