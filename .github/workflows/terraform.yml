@@ -74,6 +74,8 @@ jobs:
           TF_VAR_c2pa_demo_modal_key: ${{ secrets.C2PA_DEMO_MODAL_KEY }}
           TF_VAR_c2pa_demo_modal_secret: ${{ secrets.C2PA_DEMO_MODAL_SECRET }}
           TF_VAR_devbox_alert_email: ${{ secrets.DEVBOX_ALERT_EMAIL }}
+          TF_VAR_visual_claude_owner_email: ${{ secrets.VISUAL_CLAUDE_OWNER_EMAIL }}
+          TF_VAR_visual_claude_owner_google_id: ${{ secrets.VISUAL_CLAUDE_OWNER_GOOGLE_ID }}
 
       - name: Comment Plan on PR
         if: github.event_name == 'pull_request'

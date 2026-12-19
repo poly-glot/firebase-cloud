@@ -150,3 +150,15 @@ variable "devbox_alert_email" {
   type        = string
   sensitive   = true
 }
+
+variable "visual_claude_owner_email" {
+  description = "Google account email of the visual-claude owner"
+  sensitive   = true
+  type        = string
+}
+
+variable "visual_claude_owner_google_id" {
+  description = "Google identity of the visual-claude owner"
+  sensitive   = true
+  type        = string
+}
