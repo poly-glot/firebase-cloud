@@ -82,6 +82,7 @@ module "project_setup" {
     "hooklab.junaid.guru",
     "mocktail.junaid.guru",
     "personal-drive-junaid.web.app",
+    "visual-claude-junaid.web.app",
   ]
 }
 
