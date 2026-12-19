@@ -20,11 +20,32 @@ resource "google_project_service" "visual_claude" {
     "fcmregistrations.googleapis.com",
     "firebaseinstallations.googleapis.com",
     "firebasestorage.googleapis.com",
+    "drive.googleapis.com",
+    "picker.googleapis.com",
   ])
 
   disable_on_destroy = false
   project            = var.project_id
   service            = each.value
+}
+
+resource "google_apikeys_key" "visual_claude_picker" {
+  provider     = google-beta
+  project      = var.project_id
+  name         = "visual-claude-picker"
+  display_name = "visual-claude Drive Picker"
+
+  restrictions {
+    browser_key_restrictions {
+      allowed_referrers = ["https://visual-claude-junaid.web.app/*"]
+    }
+
+    api_targets {
+      service = "picker.googleapis.com"
+    }
+  }
+
+  depends_on = [google_project_service.visual_claude]
 }
 
 module "visual_claude_identity" {
