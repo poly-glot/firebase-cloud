@@ -81,6 +81,39 @@ resource "google_apikeys_key" "openguessr_maps_server" {
   }
 }
 
+# ── Maps Daily Quotas ───────────────────────────────────────
+locals {
+  openguessr_maps_daily_quotas = {
+    "3DBillableDefaultPerDayPerProject"      = { limit = 301, service = "maps-backend.googleapis.com" }
+    "BillableDefaultPerDayPerProject"        = { limit = 301, service = "maps-backend.googleapis.com" }
+    "MapsGroundingWidgetPerDayPerProject"    = { limit = 301, service = "maps-backend.googleapis.com" }
+    "BillableUnsignedbucketPerDayPerProject" = { limit = 101, service = "street-view-image-backend.googleapis.com" }
+    "StreetViewMetadataPerDayPerProject"     = { limit = 500, service = "street-view-image-backend.googleapis.com" }
+  }
+}
+
+resource "google_cloud_quotas_quota_preference" "openguessr_maps_daily" {
+  for_each = local.openguessr_maps_daily_quotas
+
+  parent   = "projects/${var.project_id}"
+  quota_id = each.key
+  service  = each.value.service
+
+  quota_config {
+    preferred_value = each.value.limit
+  }
+}
+
+resource "google_cloud_quotas_quota_preference" "openguessr_street_view_images_daily" {
+  parent   = "projects/${var.project_id}"
+  quota_id = "BillableDefaultPerDayPerProject"
+  service  = "street-view-image-backend.googleapis.com"
+
+  quota_config {
+    preferred_value = 101
+  }
+}
+
 # ── Firebase Hosting ────────────────────────────────────────
 module "openguessr_hosting" {
   source = "../modules/hosting"
