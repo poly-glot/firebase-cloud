@@ -133,3 +133,8 @@ import {
   to = module.apps.google_cloud_quotas_quota_preference.openguessr_street_view_images_daily
   id = "projects/firebase-cloud-491613/locations/global/quotaPreferences/66b0a199-9639-4747-b675-883529cf0dd3"
 }
+
+import {
+  to = module.apps.google_apikeys_key.firebase_browser
+  id = "projects/firebase-cloud-491613/locations/global/keys/d6053421-b9a7-4ff7-8e3d-68d1e83d6fc4"
+}
