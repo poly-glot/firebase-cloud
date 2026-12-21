@@ -169,6 +169,7 @@ module "visual_claude_cloud_run" {
     OWNER_EMAIL         = var.visual_claude_owner_email
     OWNER_GOOGLE_ID     = var.visual_claude_owner_google_id
     PICTURES_BUCKET     = google_storage_bucket.visual_claude_pictures.name
+    PUBLIC_RUN_URL      = "https://visual-claude-4peyon4phq-ew.a.run.app"
   }
 
   health_path           = "/api/health"
