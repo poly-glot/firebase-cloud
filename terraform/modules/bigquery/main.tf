@@ -52,7 +52,7 @@ resource "google_bigquery_table" "executions" {
   }
 }
 
-# ── IAM: Runtime SA needs BigQuery + Vertex AI access ──────
+# ── IAM: Runtime SA needs BigQuery access ──────────────────
 resource "google_project_iam_member" "bq_job_user" {
   project = var.project_id
   role    = "roles/bigquery.jobUser"
@@ -62,11 +62,5 @@ resource "google_project_iam_member" "bq_job_user" {
 resource "google_project_iam_member" "bq_data_editor" {
   project = var.project_id
   role    = "roles/bigquery.dataEditor"
-  member  = "serviceAccount:${var.runtime_sa_email}"
-}
-
-resource "google_project_iam_member" "vertex_user" {
-  project = var.project_id
-  role    = "roles/aiplatform.user"
   member  = "serviceAccount:${var.runtime_sa_email}"
 }

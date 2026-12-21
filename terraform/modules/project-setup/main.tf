@@ -33,7 +33,7 @@ resource "google_project_service" "apis" {
     "secretmanager.googleapis.com",
     "bigquery.googleapis.com",
     "bigquerydatatransfer.googleapis.com",
-    "aiplatform.googleapis.com",
+    "cloudquotas.googleapis.com",
     "cloudscheduler.googleapis.com",
     "maps-backend.googleapis.com",
     "maps-embed-backend.googleapis.com",

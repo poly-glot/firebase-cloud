@@ -115,3 +115,21 @@ import {
   to = module.apps.google_service_account.ticketlist_nightly
   id = "projects/firebase-cloud-491613/serviceAccounts/ticketlist-nightly@firebase-cloud-491613.iam.gserviceaccount.com"
 }
+
+import {
+  for_each = {
+    "3DBillableDefaultPerDayPerProject"      = "92de7a38-b41a-495b-b3f1-93885eece85c"
+    "BillableDefaultPerDayPerProject"        = "0724f62d-3d7e-4a5a-967a-8e0b42e1624b"
+    "BillableUnsignedbucketPerDayPerProject" = "186f788a-fabe-4af6-be91-de3682046a47"
+    "MapsGroundingWidgetPerDayPerProject"    = "3cd231f6-1a43-4982-8882-62b784ef86ad"
+    "StreetViewMetadataPerDayPerProject"     = "1bee07dc-b140-4fe1-98a8-fe60fe3f3c43"
+  }
+
+  to = module.apps.google_cloud_quotas_quota_preference.openguessr_maps_daily[each.key]
+  id = "projects/firebase-cloud-491613/locations/global/quotaPreferences/${each.value}"
+}
+
+import {
+  to = module.apps.google_cloud_quotas_quota_preference.openguessr_street_view_images_daily
+  id = "projects/firebase-cloud-491613/locations/global/quotaPreferences/66b0a199-9639-4747-b675-883529cf0dd3"
+}
