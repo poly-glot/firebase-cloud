@@ -25,12 +25,10 @@ module "photobank_identity" {
     "roles/firebase.admin",
     "roles/run.admin",
     "roles/artifactregistry.writer",
-    "roles/iam.serviceAccountUser",
     "roles/serviceusage.serviceUsageConsumer",
   ]
 
   runtime_roles = [
-    "roles/secretmanager.secretAccessor",
     "roles/logging.logWriter",
     "roles/monitoring.metricWriter",
     "roles/cloudtrace.agent",

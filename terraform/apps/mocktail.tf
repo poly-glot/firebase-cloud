@@ -21,9 +21,8 @@ module "mocktail_identity" {
   wif_pool_name = var.wif_pool_name
 
   runtime_roles = [
-    "roles/datastore.user",               # Firestore via WIF (FIRESTORE_USE_TLS=true)
-    "roles/firebaseauth.admin",           # mint custom tokens for email-link flow
-    "roles/secretmanager.secretAccessor", # future-proofing; not currently consumed
+    "roles/datastore.user",     # Firestore via WIF (FIRESTORE_USE_TLS=true)
+    "roles/firebaseauth.admin", # mint custom tokens for email-link flow
     "roles/logging.logWriter",
     "roles/monitoring.metricWriter",
     "roles/cloudtrace.agent",

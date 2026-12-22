@@ -19,7 +19,6 @@ module "thehighlands_identity" {
   ci_cd_roles = [
     "roles/firebasehosting.admin",
     "roles/firebase.admin",
-    "roles/iam.serviceAccountUser",
     "roles/serviceusage.serviceUsageConsumer",
   ]
 

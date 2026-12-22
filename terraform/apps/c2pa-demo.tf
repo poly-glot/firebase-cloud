@@ -22,7 +22,6 @@ module "c2pa_demo_identity" {
     "roles/logging.logWriter",
     "roles/monitoring.metricWriter",
     "roles/cloudtrace.agent",
-    "roles/secretmanager.secretAccessor",
   ]
 }
 

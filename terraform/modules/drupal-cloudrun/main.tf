@@ -21,7 +21,6 @@ locals {
   app_secret_kinds = ["hash-salt", "admin-pass", "canvas-client-secret", "oauth-private-key", "oauth-public-key"]
 
   runtime_roles = concat([
-    "roles/secretmanager.secretAccessor",
     "roles/logging.logWriter",
     "roles/monitoring.metricWriter",
     "roles/cloudtrace.agent",
@@ -65,7 +64,6 @@ module "identity" {
   ci_cd_roles = [
     "roles/run.admin",
     "roles/artifactregistry.writer",
-    "roles/iam.serviceAccountUser",
     "roles/serviceusage.serviceUsageConsumer",
   ]
   runtime_roles = local.runtime_roles

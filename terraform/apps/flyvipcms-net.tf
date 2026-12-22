@@ -11,7 +11,6 @@ module "flyvipcms_net_identity" {
   ci_cd_roles = [
     "roles/run.admin",
     "roles/artifactregistry.writer",
-    "roles/iam.serviceAccountUser",
     "roles/serviceusage.serviceUsageConsumer",
   ]
 

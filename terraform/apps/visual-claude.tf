@@ -58,7 +58,6 @@ module "visual_claude_identity" {
     "roles/firebase.admin",
     "roles/run.admin",
     "roles/artifactregistry.writer",
-    "roles/iam.serviceAccountUser",
     "roles/serviceusage.serviceUsageConsumer",
   ]
 
