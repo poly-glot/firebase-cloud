@@ -141,3 +141,12 @@ resource "google_firebase_hosting_custom_domain" "c2pa_demo" {
 
   wait_dns_verification = false
 }
+
+resource "google_secret_manager_secret_iam_member" "c2pa_demo_runtime_read" {
+  for_each = google_secret_manager_secret.c2pa_demo
+
+  member    = "serviceAccount:${module.c2pa_demo_identity.runtime_sa_email}"
+  project   = var.project_id
+  role      = "roles/secretmanager.secretAccessor"
+  secret_id = each.value.secret_id
+}
