@@ -27,6 +27,16 @@ locals {
     wealth             = ["wealth"]
     wordpress-sample   = ["wordpress-sample"]
 
+    agile-poker = [
+      "agile-claimadmintoken",
+      "agile-cleanup",
+      "agile-createroom",
+      "agile-login",
+      "agile-requestadminpromotion",
+      "agile-resolvepromotion",
+      "agile-voteonpromotion",
+    ]
+
     openguessr = [
       "cleanup",
       "creategame",
@@ -77,9 +87,10 @@ locals {
     visual-claude = ["roles/datastore.indexAdmin", "roles/firebaserules.admin", "roles/firebasestorage.viewer"]
   }
 
-  service_regions = {
-    visual-claude = "europe-west1"
-  }
+  service_regions = merge(
+    { for name in local.deployable_services["agile-poker"] : name => "europe-west1" },
+    { visual-claude = "europe-west1" },
+  )
 
   service_deployers = merge([for app, names in local.deployable_services : { for name in names : name => app }]...)
   job_deployers     = merge([for app, names in local.deployable_jobs : { for name in names : name => app }]...)
