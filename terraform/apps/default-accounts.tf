@@ -1,10 +1,6 @@
-data "google_project" "this" {
-  project_id = var.project_id
-}
-
 locals {
   app_engine_default_sa = "${var.project_id}@appspot.gserviceaccount.com"
-  compute_default_sa    = "${data.google_project.this.number}-compute@developer.gserviceaccount.com"
+  compute_default_sa    = "563789376070-compute@developer.gserviceaccount.com"
 }
 
 resource "google_project_iam_member" "compute_default_builder" {

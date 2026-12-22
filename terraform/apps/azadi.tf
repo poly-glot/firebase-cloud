@@ -17,7 +17,6 @@ module "azadi_identity" {
 
   runtime_roles = [
     "roles/datastore.user",
-    "roles/secretmanager.secretAccessor",
     "roles/logging.logWriter",
     "roles/monitoring.metricWriter",
     "roles/cloudtrace.agent",

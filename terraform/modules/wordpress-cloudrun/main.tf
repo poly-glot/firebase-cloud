@@ -24,7 +24,6 @@ locals {
   ]
 
   runtime_roles = concat([
-    "roles/secretmanager.secretAccessor",
     "roles/logging.logWriter",
     "roles/monitoring.metricWriter",
     "roles/cloudtrace.agent",
@@ -44,7 +43,6 @@ module "identity" {
   ci_cd_roles = [
     "roles/run.admin",
     "roles/artifactregistry.writer",
-    "roles/iam.serviceAccountUser",
     "roles/serviceusage.serviceUsageConsumer",
   ]
 

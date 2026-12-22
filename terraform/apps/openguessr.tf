@@ -19,11 +19,8 @@ module "openguessr_identity" {
   ci_cd_roles = [
     "roles/firebase.admin",
     "roles/run.admin",
-    "roles/iam.serviceAccountUser",
     "roles/artifactregistry.writer",
-    "roles/cloudbuild.builds.builder",
     "roles/firebasehosting.admin",
-    "roles/secretmanager.secretAccessor",
     "roles/serviceusage.serviceUsageConsumer",
     "roles/cloudscheduler.admin",
   ]
@@ -31,7 +28,6 @@ module "openguessr_identity" {
   runtime_roles = [
     "roles/firebasedatabase.admin",
     "roles/firebaseauth.admin",
-    "roles/secretmanager.secretAccessor",
   ]
 }
 
@@ -200,10 +196,6 @@ resource "google_service_account_iam_member" "openguessr_runtime_token_creator" 
   depends_on = [module.openguessr_identity]
 }
 
-# Allow the CI/CD SA to deploy functions that run as the runtime SA.
-# roles/iam.serviceAccountUser is already granted project-wide to the CI/CD SA
-# by the app-identity module, so nothing extra is needed for actAs here.
-
 # Grant runtime SA access to the secret (used by Cloud Functions at runtime)
 resource "google_secret_manager_secret_iam_member" "openguessr_maps_key_runtime_access" {
   project   = var.project_id
@@ -218,7 +210,6 @@ resource "google_secret_manager_secret_iam_member" "openguessr_maps_key_runtime_
 #   - secretmanager.secrets.get (verify secret exists)
 #   - secretmanager.secrets.setIamPolicy (bind runtime SA to the function)
 #   - secretmanager.versions.add (update secret value on deploy)
-# The project-level secretmanager.secretAccessor role only grants versions.access.
 resource "google_secret_manager_secret_iam_member" "openguessr_maps_key_cicd_admin" {
   project   = var.project_id
   secret_id = google_secret_manager_secret.openguessr_google_maps_api_key.secret_id
