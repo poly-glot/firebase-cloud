@@ -62,7 +62,7 @@ resource "google_identity_platform_config" "auth" {
 
     email {
       enabled           = true
-      password_required = true
+      password_required = false
     }
   }
 
