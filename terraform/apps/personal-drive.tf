@@ -15,9 +15,7 @@ module "personal_drive_identity" {
 
   ci_cd_roles = [
     "roles/artifactregistry.writer",
-    "roles/firebase.admin",
     "roles/firebasehosting.admin",
-    "roles/run.admin",
     "roles/serviceusage.serviceUsageConsumer",
   ]
 
