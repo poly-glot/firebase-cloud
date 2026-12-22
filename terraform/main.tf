@@ -132,8 +132,6 @@ module "apps" {
   amazing_landing_encryption_key      = var.amazing_landing_encryption_key
   amazing_landing_admin_password_hash = var.amazing_landing_admin_password_hash
 
-  openguessr_gemini_api_key = var.openguessr_gemini_api_key
-
   c2pa_demo_signer_key   = var.c2pa_demo_signer_key
   c2pa_demo_modal_key    = var.c2pa_demo_modal_key
   c2pa_demo_modal_secret = var.c2pa_demo_modal_secret
@@ -141,8 +139,6 @@ module "apps" {
   personal_cloud_deploy_sa = var.personal_cloud_deploy_sa
 
   unsplash_access_key = var.unsplash_access_key
-  gemini_api_key      = var.gemini_api_key
-  hf_token            = var.hf_token
 
   devbox_alert_email = var.devbox_alert_email
 

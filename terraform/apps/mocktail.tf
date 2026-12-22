@@ -71,10 +71,6 @@ module "mocktail_email_auth_cloud_run" {
     FROM_EMAIL          = "Mocktail <me@junaid.guru>"
     RESEND_API_KEY      = var.resend_api_key
     UNSPLASH_ACCESS_KEY = var.unsplash_access_key
-    GEMINI_API_KEY      = var.gemini_api_key
-    GEMINI_MODEL        = "gemini-2.5-flash"
-    # GEMINI_ENABLED is NOT set — service short-circuits callGemini() in code.
-    # To enable later: add GEMINI_ENABLED = "true" here and apply.
   }
 
   depends_on = [module.mocktail_identity]

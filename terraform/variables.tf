@@ -81,15 +81,6 @@ variable "amazing_landing_admin_password_hash" {
 }
 
 # ─────────────────────────────────────────────────────────────
-# OpenGuessr Secrets
-# ─────────────────────────────────────────────────────────────
-variable "openguessr_gemini_api_key" {
-  description = "Google AI Studio key (MY_JUNAIDART_GEMINI) the OpenGuessr places job calls Gemini with"
-  type        = string
-  sensitive   = true
-}
-
-# ─────────────────────────────────────────────────────────────
 # C2PA Demo Secrets
 # ─────────────────────────────────────────────────────────────
 variable "c2pa_demo_signer_key" {
@@ -129,18 +120,6 @@ variable "personal_cloud_deploy_sa" {
 # ─────────────────────────────────────────────────────────────
 variable "unsplash_access_key" {
   description = "Unsplash Access Key (shared across apps that fetch stock images)"
-  type        = string
-  sensitive   = true
-}
-
-variable "gemini_api_key" {
-  description = "Gemini API key (shared across apps; consumers pass it through their Cloud Run env)"
-  type        = string
-  sensitive   = true
-}
-
-variable "hf_token" {
-  description = "Hugging Face access token (shared across apps that call ZeroGPU Spaces; stored per app in Secret Manager)"
   type        = string
   sensitive   = true
 }
