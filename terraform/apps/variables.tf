@@ -72,6 +72,13 @@ variable "amazing_landing_admin_password_hash" {
   sensitive   = true
 }
 
+# ── OpenGuessr ──────────────────────────────────────────────
+variable "openguessr_gemini_api_key" {
+  description = "Google AI Studio key (MY_JUNAIDART_GEMINI) the OpenGuessr places job calls Gemini with"
+  type        = string
+  sensitive   = true
+}
+
 # ── C2PA Demo ───────────────────────────────────────────────
 variable "c2pa_demo_signer_key" {
   description = "PKCS#8 PEM private key of the C2PA Demo claim signer certificate"
