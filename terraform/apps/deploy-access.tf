@@ -74,6 +74,10 @@ locals {
     visual-claude = ["roles/datastore.indexAdmin", "roles/firebaserules.admin", "roles/firebasestorage.viewer"]
   }
 
+  service_regions = {
+    visual-claude = "europe-west1"
+  }
+
   service_deployers = merge([for app, names in local.deployable_services : { for name in names : name => app }]...)
   job_deployers     = merge([for app, names in local.deployable_jobs : { for name in names : name => app }]...)
 
@@ -85,7 +89,7 @@ locals {
 resource "google_cloud_run_v2_service_iam_member" "deployer" {
   for_each = local.service_deployers
 
-  location = var.region
+  location = lookup(local.service_regions, each.key, var.region)
   member   = "serviceAccount:${each.value}-ci-cd@${var.project_id}.iam.gserviceaccount.com"
   name     = each.key
   project  = var.project_id
