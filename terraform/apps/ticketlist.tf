@@ -303,3 +303,21 @@ resource "google_service_account" "ticketlist_k6" {
   account_id   = "ticketlist-k6"
   display_name = "ticketlist k6 load generator (holds no roles)"
 }
+
+resource "google_service_account" "ticketlist_edge" {
+  account_id   = "ticketlist-edge"
+  display_name = "ticketlist edge (Cloud Run runtime)"
+  project      = var.project_id
+}
+
+resource "google_project_iam_member" "ticketlist_edge_trace" {
+  member  = "serviceAccount:${google_service_account.ticketlist_edge.email}"
+  project = var.project_id
+  role    = "roles/cloudtrace.agent"
+}
+
+resource "google_service_account_iam_member" "ticketlist_edge_deployer" {
+  member             = "serviceAccount:ticketlist-ci-cd@${var.project_id}.iam.gserviceaccount.com"
+  role               = "roles/iam.serviceAccountUser"
+  service_account_id = google_service_account.ticketlist_edge.name
+}
