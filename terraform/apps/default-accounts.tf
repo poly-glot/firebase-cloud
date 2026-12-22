@@ -14,7 +14,10 @@ resource "google_project_iam_member" "compute_default_builder" {
 }
 
 resource "google_service_account_iam_member" "openguessr_function_deployer" {
-  for_each = toset([local.app_engine_default_sa, local.compute_default_sa])
+  for_each = {
+    app_engine = local.app_engine_default_sa
+    compute    = local.compute_default_sa
+  }
 
   member             = "serviceAccount:${module.openguessr_identity.ci_cd_sa_email}"
   role               = "roles/iam.serviceAccountUser"
