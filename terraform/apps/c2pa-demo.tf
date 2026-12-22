@@ -51,7 +51,6 @@ locals {
 
   c2pa_demo_retired_secrets = {
     APP_PASSWORD = "c2pa-demo-app-password"
-    HF_TOKEN     = "c2pa-demo-hf-token"
     LLM_API_KEY  = "c2pa-demo-llm-api-key"
   }
 
@@ -85,10 +84,9 @@ resource "google_secret_manager_secret_version" "c2pa_demo_signer_key" {
   secret_data = var.c2pa_demo_signer_key
 }
 
-# Retired secrets: the LLM gateway key (replaced by ZeroGPU), the
-# Hugging Face token (ZeroGPU replaced by Modal) and the app
-# password (the demo is open). Neither is mounted any more; they
-# are kept, not destroyed, so the values stay recoverable.
+# Retired secrets: the LLM gateway key and the app password (the
+# demo is open). Neither is mounted any more; they are kept, not
+# destroyed, so the values stay recoverable.
 resource "google_secret_manager_secret" "c2pa_demo_retired" {
   for_each = local.c2pa_demo_retired_secrets
 
@@ -107,19 +105,6 @@ moved {
 moved {
   from = google_secret_manager_secret.c2pa_demo["APP_PASSWORD"]
   to   = google_secret_manager_secret.c2pa_demo_retired["APP_PASSWORD"]
-}
-
-moved {
-  from = google_secret_manager_secret.c2pa_demo["HF_TOKEN"]
-  to   = google_secret_manager_secret.c2pa_demo_retired["HF_TOKEN"]
-}
-
-removed {
-  from = google_secret_manager_secret_version.c2pa_demo_hf_token
-
-  lifecycle {
-    destroy = false
-  }
 }
 
 # ── Cloud Run service ───────────────────────────────────────
