@@ -41,7 +41,7 @@ module "agile_poker_hosting" {
 resource "google_firebase_database_instance" "agile_poker" {
   provider = google-beta
 
-  instance_id = "${var.project_id}-agile-poker"
+  instance_id = "agile-poker-junaid"
   project     = var.project_id
   region      = "europe-west1"
   type        = "USER_DATABASE"
