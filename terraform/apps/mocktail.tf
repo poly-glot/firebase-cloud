@@ -21,14 +21,19 @@ module "mocktail_identity" {
   wif_pool_name = var.wif_pool_name
 
   runtime_roles = [
-    "roles/datastore.user",                 # Firestore via WIF (FIRESTORE_USE_TLS=true)
-    "roles/firebaseauth.admin",             # mint custom tokens for email-link flow
-    "roles/secretmanager.secretAccessor",   # future-proofing; not currently consumed
-    "roles/iam.serviceAccountTokenCreator", # Admin SDK signBlob (createCustomToken)
+    "roles/datastore.user",               # Firestore via WIF (FIRESTORE_USE_TLS=true)
+    "roles/firebaseauth.admin",           # mint custom tokens for email-link flow
+    "roles/secretmanager.secretAccessor", # future-proofing; not currently consumed
     "roles/logging.logWriter",
     "roles/monitoring.metricWriter",
     "roles/cloudtrace.agent",
   ]
+}
+
+resource "google_service_account_iam_member" "mocktail_runtime_token_creator" {
+  member             = "serviceAccount:${module.mocktail_identity.runtime_sa_email}"
+  role               = "roles/iam.serviceAccountTokenCreator"
+  service_account_id = "projects/${var.project_id}/serviceAccounts/${module.mocktail_identity.runtime_sa_email}"
 }
 
 module "mocktail_firestore" {
