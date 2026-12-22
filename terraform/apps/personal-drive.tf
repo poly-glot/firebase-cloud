@@ -17,7 +17,6 @@ module "personal_drive_identity" {
     "roles/artifactregistry.writer",
     "roles/firebase.admin",
     "roles/firebasehosting.admin",
-    "roles/iam.serviceAccountUser",
     "roles/run.admin",
     "roles/serviceusage.serviceUsageConsumer",
   ]
