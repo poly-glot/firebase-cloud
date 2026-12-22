@@ -22,6 +22,7 @@ locals {
     photobank          = ["photobank"]
     pxml               = ["pxml-playground"]
     shehryar           = ["shehryar-api"]
+    ticketlist         = ["ticketlist-edge"]
     visual-claude      = ["visual-claude"]
     wealth             = ["wealth"]
     wordpress-sample   = ["wordpress-sample"]
@@ -62,6 +63,7 @@ locals {
     halveron       = ["halveron-bootstrap"]
     legal          = ["legal-bootstrap"]
     parley         = ["parley-bootstrap"]
+    ticketlist     = ["nightly-stress"]
     wealth         = ["wealth-bootstrap"]
     zig-directory  = ["zig-directory-merge"]
   }
