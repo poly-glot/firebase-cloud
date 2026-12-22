@@ -419,3 +419,9 @@ resource "google_cloud_scheduler_job" "zig_directory_merge" {
 
   depends_on = [google_cloud_run_v2_job_iam_member.zig_directory_merge_invoker]
 }
+
+resource "google_service_account_iam_member" "zig_directory_merge_deployer" {
+  member             = "serviceAccount:${module.zig_directory_identity.ci_cd_sa_email}"
+  role               = "roles/iam.serviceAccountUser"
+  service_account_id = google_service_account.zig_directory_merge.name
+}

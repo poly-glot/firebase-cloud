@@ -151,3 +151,12 @@ resource "google_cloud_run_v2_job" "azadi_helidon_migrate" {
 
   depends_on = [module.azadi_helidon_identity, google_secret_manager_secret.azadi_helidon]
 }
+
+resource "google_secret_manager_secret_iam_member" "azadi_helidon_runtime_read" {
+  for_each = google_secret_manager_secret.azadi_helidon
+
+  member    = "serviceAccount:${module.azadi_helidon_identity.runtime_sa_email}"
+  project   = var.project_id
+  role      = "roles/secretmanager.secretAccessor"
+  secret_id = each.value.secret_id
+}
