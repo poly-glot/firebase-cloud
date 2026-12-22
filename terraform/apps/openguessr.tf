@@ -17,8 +17,6 @@ module "openguessr_identity" {
   # and update the scheduler jobs Firebase auto-provisions for onSchedule
   # functions (generateLocationPool, cleanup).
   ci_cd_roles = [
-    "roles/firebase.admin",
-    "roles/run.admin",
     "roles/artifactregistry.writer",
     "roles/firebasehosting.admin",
     "roles/serviceusage.serviceUsageConsumer",

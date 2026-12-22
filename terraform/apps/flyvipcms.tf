@@ -28,8 +28,6 @@ module "flyvipcms_identity" {
 
   ci_cd_roles = [
     "roles/firebasehosting.admin",
-    "roles/firebase.admin",
-    "roles/run.admin",
     "roles/artifactregistry.writer",
     "roles/serviceusage.serviceUsageConsumer",
   ]

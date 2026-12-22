@@ -32,8 +32,6 @@ variable "ci_cd_roles" {
   description = "IAM roles for the CI/CD service account"
   type        = set(string)
   default = [
-    "roles/firebase.admin",
-    "roles/run.admin",
     "roles/artifactregistry.writer",
     "roles/firebasehosting.admin",
     "roles/serviceusage.serviceUsageConsumer",
