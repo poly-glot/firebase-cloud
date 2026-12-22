@@ -72,6 +72,8 @@ module "project_setup" {
   region     = var.region
 
   authorized_domains = [
+    "agile-poker-junaid.web.app",
+    "agile.junaid.guru",
     "amazing-landing--staging-1yekubu6.web.app",
     "azadi--staging-iqlbgsw6.web.app",
     "azadi-go--staging-cnvooxav.web.app",

@@ -69,6 +69,7 @@ locals {
   }
 
   firebase_deploy_roles = {
+    agile-poker   = ["roles/cloudfunctions.developer", "roles/firebasedatabase.admin"]
     azadi-helidon = ["roles/datastore.indexAdmin"]
     hooklab       = ["roles/datastore.indexAdmin", "roles/firebaserules.admin"]
     mocktail      = ["roles/datastore.indexAdmin", "roles/firebaserules.admin"]
