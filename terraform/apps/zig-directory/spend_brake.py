@@ -1,6 +1,8 @@
 import datetime
 import json
 import os
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -8,6 +10,8 @@ METADATA_TOKEN_URL = "http://metadata.google.internal/computeMetadata/v1/instanc
 MONITORING_URL = "https://monitoring.googleapis.com/v3/projects/{project}/timeSeries"
 RUN_URL = "https://run.googleapis.com/v2/projects/{project}/locations/{region}/services/{service}"
 PREFIX = "zig-directory-"
+READ_ATTEMPTS = 3
+RETRY_DELAY_SECONDS = 2
 
 # europe-west2 is Tier 2; Cloud Billing catalog SKUs "Services CPU/Memory Tier 2 (Request-based billing)" and "Requests".
 # Request-based is the dearest billing mode, so charging every second at it errs high. No free tier is deducted.
@@ -29,19 +33,40 @@ def log(severity, message, **fields):
     print(json.dumps({"severity": severity, "message": message, **fields}), flush=True)
 
 
+def is_transient(error):
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code == 429 or error.code >= 500
+
+    return isinstance(error, OSError)
+
+
+def send(request):
+    attempts = READ_ATTEMPTS if request.get_method() == "GET" else 1
+
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return json.load(response)
+        except Exception as error:
+            if attempt == attempts or not is_transient(error):
+                raise
+
+            log("WARNING", f"zig-directory spend brake retrying a read: {error!r}", attempt=attempt)
+            time.sleep(RETRY_DELAY_SECONDS * attempt)
+
+
 def request_json(url, token, method="GET", body=None):
     data = None if body is None else json.dumps(body).encode()
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-    with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers, method=method), timeout=30) as response:
-        return json.load(response)
+
+    return send(urllib.request.Request(url, data=data, headers=headers, method=method))
 
 
 def access_token():
     if os.environ.get("ZIG_SPEND_TOKEN"):
         return os.environ["ZIG_SPEND_TOKEN"]
-    request = urllib.request.Request(METADATA_TOKEN_URL, headers={"Metadata-Flavor": "Google"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)["access_token"]
+
+    return send(urllib.request.Request(METADATA_TOKEN_URL, headers={"Metadata-Flavor": "Google"}))["access_token"]
 
 
 def month_start(now):
@@ -167,6 +192,7 @@ def main():
         log("INFO", "zig-directory spend below threshold", **fields)
         return
 
+    log("ERROR", "zig-directory spend reached threshold", **fields)
     outcome = pull_brake(project, region, service, token, dry_run)
     log("ERROR", "zig-directory spend brake pulled", outcome=outcome, dry_run=dry_run, **fields)
 
