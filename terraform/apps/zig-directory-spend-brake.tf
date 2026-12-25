@@ -167,14 +167,14 @@ resource "google_monitoring_notification_channel" "zig_directory_spend_email" {
 
 resource "google_monitoring_alert_policy" "zig_directory_spend_brake" {
   project      = var.project_id
-  display_name = "zig-directory spend brake pulled or failing"
+  display_name = "zig-directory spend reached the brake threshold"
   combiner     = "OR"
 
   conditions {
-    display_name = "Spend brake logged an error"
+    display_name = "Spend brake logged that the threshold was reached"
 
     condition_matched_log {
-      filter = "resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"${google_cloud_run_v2_job.zig_directory_spend_brake.name}\" AND severity>=ERROR"
+      filter = "resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"${google_cloud_run_v2_job.zig_directory_spend_brake.name}\" AND jsonPayload.message=\"zig-directory spend reached threshold\""
     }
   }
 
@@ -185,7 +185,37 @@ resource "google_monitoring_alert_policy" "zig_directory_spend_brake" {
   }
 
   documentation {
-    content   = "The zig-directory spend brake logged an error. Read the zig-directory-spend-brake job log. If the message is \"zig-directory spend brake pulled\", the month's estimate reached the threshold and public access to zig-directory-web was removed, so the site now answers 403. Restore it with: gcloud run services add-iam-policy-binding zig-directory-web --region europe-west2 --member=allUsers --role=roles/run.invoker. The next Terraform apply restores it too; either way the brake pulls again within 15 minutes while the month's estimate stays over the threshold. The estimate resets on the 1st of the month (UTC). Any other message means the check itself failed and access was not changed."
+    content   = "The month's zig-directory estimate reached the threshold. Read the zig-directory-spend-brake job log for the message that follows. \"zig-directory spend brake pulled\" means public access to zig-directory-web was removed, so the site now answers 403. \"zig-directory spend brake failed\" means removing access failed, so the site may still be public and spending: remove it with `gcloud run services remove-iam-policy-binding zig-directory-web --project ${var.project_id} --region ${var.region} --member=allUsers --role=roles/run.invoker`. Restore access with `gcloud run services add-iam-policy-binding zig-directory-web --project ${var.project_id} --region ${var.region} --member=allUsers --role=roles/run.invoker`. The next Terraform apply restores it too; either way the brake pulls again within 15 minutes while the month's estimate stays over the threshold. The estimate resets on the 1st of the month (UTC)."
+    mime_type = "text/markdown"
+  }
+
+  notification_channels = [google_monitoring_notification_channel.zig_directory_spend_email.id]
+}
+
+resource "google_monitoring_alert_policy" "zig_directory_spend_brake_failing" {
+  project      = var.project_id
+  display_name = "zig-directory spend brake not completing"
+  combiner     = "OR"
+
+  conditions {
+    display_name = "No successful spend check for an hour"
+
+    condition_threshold {
+      filter                  = "resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"${google_cloud_run_v2_job.zig_directory_spend_brake.name}\" AND metric.type=\"run.googleapis.com/job/completed_execution_count\" AND metric.labels.result=\"succeeded\""
+      comparison              = "COMPARISON_LT"
+      duration                = "60s"
+      evaluation_missing_data = "EVALUATION_MISSING_DATA_ACTIVE"
+      threshold_value         = 1
+
+      aggregations {
+        alignment_period   = "3600s"
+        per_series_aligner = "ALIGN_DELTA"
+      }
+    }
+  }
+
+  documentation {
+    content   = "The zig-directory spend brake runs every 15 minutes and has not succeeded for an hour, so nothing is limiting zig-directory spend. Read the zig-directory-spend-brake job log, and check that its Cloud Scheduler job is still running."
     mime_type = "text/markdown"
   }
 

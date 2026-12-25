@@ -1,7 +1,9 @@
 import importlib.util
+import io
 import os
 import pathlib
 import unittest
+import urllib.error
 from unittest import mock
 
 spec = importlib.util.spec_from_file_location("spend_brake", pathlib.Path(__file__).with_name("spend_brake.py"))
@@ -108,6 +110,45 @@ class SpendBrakeTest(unittest.TestCase):
         with mock.patch.object(brake, "request_json", return_value=closed) as call:
             self.assertEqual(brake.pull_brake("p", "r", "s", "t", dry_run=False), "already_pulled")
         self.assertEqual(call.call_count, 1)
+
+    def test_read_retries_transient_errors(self):
+        unavailable = urllib.error.HTTPError("https://x", 503, "unavailable", {}, None)
+        replies = [TimeoutError("timed out"), unavailable, io.BytesIO(b'{"ok": true}')]
+
+        with mock.patch.object(brake.time, "sleep"), \
+                mock.patch.object(brake.urllib.request, "urlopen", side_effect=replies) as call:
+            self.assertEqual(brake.request_json("https://x", "t"), {"ok": True})
+
+        self.assertEqual(call.call_count, 3)
+
+    def test_read_gives_up_after_the_last_attempt(self):
+        with mock.patch.object(brake.time, "sleep"), \
+                mock.patch.object(brake.urllib.request, "urlopen", side_effect=TimeoutError("timed out")) as call:
+            with self.assertRaises(TimeoutError):
+                brake.request_json("https://x", "t")
+
+        self.assertEqual(call.call_count, brake.READ_ATTEMPTS)
+
+    def test_denied_reads_and_writes_are_not_retried(self):
+        denied = urllib.error.HTTPError("https://x", 403, "denied", {}, None)
+
+        for method, error in (("GET", denied), ("POST", TimeoutError("timed out"))):
+            with mock.patch.object(brake.urllib.request, "urlopen", side_effect=error) as call:
+                with self.assertRaises(type(error)):
+                    brake.request_json("https://x", "t", method, {})
+
+            self.assertEqual(call.call_count, 1)
+
+    def test_threshold_is_logged_even_when_the_pull_fails(self):
+        with mock.patch.dict(os.environ, ENV), \
+                mock.patch.object(brake, "read_usage", return_value=({}, {})), \
+                mock.patch.object(brake, "price_usage", return_value=(18.0, {})), \
+                mock.patch.object(brake, "pull_brake", side_effect=OSError("run down")), \
+                mock.patch.object(brake, "log") as log:
+            with self.assertRaises(OSError):
+                brake.main()
+
+        self.assertEqual(log.call_args.args, ("ERROR", "zig-directory spend reached threshold"))
 
 
 if __name__ == "__main__":
