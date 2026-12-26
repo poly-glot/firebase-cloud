@@ -19,11 +19,9 @@ module "hooklab_identity" {
 
   runtime_roles = [
     "roles/datastore.user",
-    "roles/secretmanager.secretAccessor",
     "roles/logging.logWriter",
     "roles/monitoring.metricWriter",
     "roles/cloudtrace.agent",
-    "roles/aiplatform.user",
     "roles/bigquery.jobUser",
     "roles/bigquery.dataViewer",
     "roles/firebaseauth.admin",
@@ -60,16 +58,14 @@ module "hooklab_cloud_run" {
   image                 = "${var.region}-docker.pkg.dev/${var.project_id}/firebase-cloud/api:latest"
 
   env_vars = {
-    GCP_PROJECT        = var.project_id
-    FIRESTORE_DB       = "hooklab"
-    ALLOWED_ORIGINS    = "https://hooklab.web.app,https://hooklab.junaid.guru"
-    BQ_DATASET         = "hooklab"
-    BQ_TABLE           = "executions"
-    GEMINI_MODEL       = "gemini-2.5-flash"
-    VERTEX_AI_LOCATION = "europe-west1"
-    RESEND_API_KEY     = var.resend_api_key
-    FROM_EMAIL         = "noreply@junaid.guru"
-    APP_DOMAIN         = "hooklab.junaid.guru"
+    GCP_PROJECT     = var.project_id
+    FIRESTORE_DB    = "hooklab"
+    ALLOWED_ORIGINS = "https://hooklab.web.app,https://hooklab.junaid.guru"
+    BQ_DATASET      = "hooklab"
+    BQ_TABLE        = "executions"
+    RESEND_API_KEY  = var.resend_api_key
+    FROM_EMAIL      = "noreply@junaid.guru"
+    APP_DOMAIN      = "hooklab.junaid.guru"
 
     INTERNAL_OIDC_AUDIENCE   = local.hooklab_internal_audience
     INTERNAL_SCHEDULER_EMAIL = module.hooklab_identity.runtime_sa_email

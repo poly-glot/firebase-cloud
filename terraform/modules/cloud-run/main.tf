@@ -11,8 +11,9 @@ resource "google_cloud_run_v2_service" "default" {
   deletion_protection = false
 
   template {
-    service_account  = var.service_account_email
-    session_affinity = var.session_affinity
+    max_instance_request_concurrency = var.max_request_concurrency
+    service_account                  = var.service_account_email
+    session_affinity                 = var.session_affinity
 
     scaling {
       min_instance_count = var.min_instances
@@ -27,7 +28,7 @@ resource "google_cloud_run_v2_service" "default" {
           cpu    = var.cpu
           memory = var.memory
         }
-        cpu_idle          = true
+        cpu_idle          = var.cpu_idle
         startup_cpu_boost = true
       }
 
@@ -72,7 +73,7 @@ resource "google_cloud_run_v2_service" "default" {
       }
     }
 
-    timeout               = "300s"
+    timeout               = var.request_timeout
     execution_environment = "EXECUTION_ENVIRONMENT_GEN2"
   }
 

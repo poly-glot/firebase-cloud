@@ -39,6 +39,12 @@ variable "cpu" {
   default = "1"
 }
 
+variable "cpu_idle" {
+  description = "Throttle CPU outside requests. False keeps CPU allocated for background work, billed for the instance's whole life."
+  type        = bool
+  default     = true
+}
+
 variable "memory" {
   type    = string
   default = "512Mi"
@@ -87,4 +93,16 @@ variable "allow_unauthenticated" {
   description = "Allow public access to the service"
   type        = bool
   default     = true
+}
+
+variable "request_timeout" {
+  description = "Longest time one request may run, such as a large streamed download"
+  type        = string
+  default     = "300s"
+}
+
+variable "max_request_concurrency" {
+  description = "Requests one instance takes at once. Null keeps the Cloud Run default."
+  type        = number
+  default     = null
 }

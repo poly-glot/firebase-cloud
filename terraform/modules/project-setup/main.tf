@@ -33,7 +33,7 @@ resource "google_project_service" "apis" {
     "secretmanager.googleapis.com",
     "bigquery.googleapis.com",
     "bigquerydatatransfer.googleapis.com",
-    "aiplatform.googleapis.com",
+    "cloudquotas.googleapis.com",
     "cloudscheduler.googleapis.com",
     "maps-backend.googleapis.com",
     "maps-embed-backend.googleapis.com",
@@ -51,6 +51,8 @@ resource "google_identity_platform_config" "auth" {
   provider = google-beta
   project  = var.project_id
 
+  authorized_domains = var.authorized_domains
+
   sign_in {
     allow_duplicate_emails = false
 
@@ -60,7 +62,7 @@ resource "google_identity_platform_config" "auth" {
 
     email {
       enabled           = true
-      password_required = true
+      password_required = false
     }
   }
 

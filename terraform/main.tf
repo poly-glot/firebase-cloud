@@ -29,7 +29,7 @@ terraform {
     }
     random = {
       source  = "hashicorp/random"
-      version = "~> 3.6"
+      version = "~> 3.0"
     }
   }
 
@@ -70,6 +70,22 @@ module "project_setup" {
 
   project_id = var.project_id
   region     = var.region
+
+  authorized_domains = [
+    "agile-poker-junaid.web.app",
+    "agile.junaid.guru",
+    "amazing-landing--staging-1yekubu6.web.app",
+    "azadi--staging-iqlbgsw6.web.app",
+    "azadi-go--staging-cnvooxav.web.app",
+    "azadi-helidon--staging-zhykn71q.web.app",
+    "drive.junaid.guru",
+    "fir-cloud-491613.firebaseapp.com",
+    "fir-cloud-491613.web.app",
+    "hooklab.junaid.guru",
+    "mocktail.junaid.guru",
+    "personal-drive-junaid.web.app",
+    "visual-claude-junaid.web.app",
+  ]
 }
 
 # ─────────────────────────────────────────────────────────────
@@ -127,10 +143,11 @@ module "apps" {
   personal_cloud_deploy_sa = var.personal_cloud_deploy_sa
 
   unsplash_access_key = var.unsplash_access_key
-  gemini_api_key      = var.gemini_api_key
-  hf_token            = var.hf_token
 
   devbox_alert_email = var.devbox_alert_email
+
+  visual_claude_owner_email     = var.visual_claude_owner_email
+  visual_claude_owner_google_id = var.visual_claude_owner_google_id
 
   depends_on = [module.project_setup]
 }

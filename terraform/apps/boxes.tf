@@ -32,7 +32,7 @@ resource "google_firebase_hosting_custom_domain" "boxes" {
 }
 
 resource "google_project_iam_member" "boxes_ci_firebase" {
-  for_each = toset(["roles/firebase.admin", "roles/firebasehosting.admin"])
+  for_each = toset(["roles/firebasehosting.admin"])
   project  = var.project_id
   role     = each.value
   member   = "serviceAccount:${module.boxes.ci_cd_sa_email}"

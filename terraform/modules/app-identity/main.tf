@@ -38,6 +38,12 @@ resource "google_project_iam_member" "runtime_roles" {
   member  = "serviceAccount:${google_service_account.runtime.email}"
 }
 
+resource "google_service_account_iam_member" "ci_cd_acts_as_runtime" {
+  member             = "serviceAccount:${google_service_account.ci_cd.email}"
+  role               = "roles/iam.serviceAccountUser"
+  service_account_id = google_service_account.runtime.name
+}
+
 # ── WIF Provider (pinned to this app's repo) ────────────────
 resource "google_iam_workload_identity_pool_provider" "github" {
   provider = google-beta

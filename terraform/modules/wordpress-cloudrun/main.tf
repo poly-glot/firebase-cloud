@@ -24,7 +24,6 @@ locals {
   ]
 
   runtime_roles = concat([
-    "roles/secretmanager.secretAccessor",
     "roles/logging.logWriter",
     "roles/monitoring.metricWriter",
     "roles/cloudtrace.agent",
@@ -42,9 +41,7 @@ module "identity" {
   wif_pool_name = var.wif_pool_name
 
   ci_cd_roles = [
-    "roles/run.admin",
     "roles/artifactregistry.writer",
-    "roles/iam.serviceAccountUser",
     "roles/serviceusage.serviceUsageConsumer",
   ]
 

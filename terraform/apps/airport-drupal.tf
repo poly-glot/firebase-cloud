@@ -125,8 +125,14 @@ resource "google_firebase_hosting_custom_domain" "airport_drupal" {
 }
 
 resource "google_project_iam_member" "airport_drupal_ci_firebase" {
-  for_each = toset(["roles/firebase.admin", "roles/firebasehosting.admin"])
+  for_each = toset(["roles/firebasehosting.admin"])
   project  = var.project_id
   role     = each.value
   member   = "serviceAccount:${module.airport_drupal.ci_cd_sa_email}"
+}
+
+resource "google_service_account_iam_member" "airport_web_deployer" {
+  member             = "serviceAccount:airport-drupal-ci-cd@${var.project_id}.iam.gserviceaccount.com"
+  role               = "roles/iam.serviceAccountUser"
+  service_account_id = google_service_account.airport_web_runtime.name
 }

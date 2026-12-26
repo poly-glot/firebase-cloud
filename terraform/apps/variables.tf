@@ -113,18 +113,6 @@ variable "unsplash_access_key" {
   sensitive   = true
 }
 
-variable "gemini_api_key" {
-  description = "Gemini API key (shared)"
-  type        = string
-  sensitive   = true
-}
-
-variable "hf_token" {
-  description = "Hugging Face access token (shared)"
-  type        = string
-  sensitive   = true
-}
-
 variable "devbox_alert_email" {
   description = "Address that receives dev box price and preemption alerts"
   type        = string

@@ -61,5 +61,12 @@ module "amazing_landing_cloud_run" {
     ADMIN_PASSWORD_HASH = var.amazing_landing_admin_password_hash
   }
 
+  startup_probe = {
+    initial_delay_seconds = 0
+    period_seconds        = 1
+    failure_threshold     = 10
+    timeout_seconds       = 1
+  }
+
   depends_on = [module.amazing_landing_identity]
 }

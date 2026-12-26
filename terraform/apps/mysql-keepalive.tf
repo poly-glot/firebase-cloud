@@ -23,12 +23,6 @@ resource "google_project_iam_member" "mysql_keepalive_logging" {
   member  = "serviceAccount:${google_service_account.mysql_keepalive.email}"
 }
 
-resource "google_project_iam_member" "mysql_keepalive_secrets" {
-  project = var.project_id
-  role    = "roles/secretmanager.secretAccessor"
-  member  = "serviceAccount:${google_service_account.mysql_keepalive.email}"
-}
-
 # ── Secrets (shells — values populated out-of-band via gcloud) ──
 # Import blocks for these live in terraform/imports.tf (root module).
 
@@ -113,7 +107,7 @@ resource "google_cloud_run_v2_job" "mysql_keepalive" {
   }
 
   depends_on = [
-    google_project_iam_member.mysql_keepalive_secrets,
+    google_secret_manager_secret_iam_member.mysql_keepalive_read,
     google_project_iam_member.mysql_keepalive_logging,
   ]
 }
@@ -163,4 +157,17 @@ resource "google_cloud_scheduler_job" "mysql_keepalive" {
   }
 
   depends_on = [google_cloud_run_v2_job_iam_member.scheduler_invoker]
+}
+
+resource "google_secret_manager_secret_iam_member" "mysql_keepalive_read" {
+  for_each = toset([
+    google_secret_manager_secret.db_host.secret_id,
+    google_secret_manager_secret.db_pass.secret_id,
+    google_secret_manager_secret.db_user.secret_id,
+  ])
+
+  member    = "serviceAccount:${google_service_account.mysql_keepalive.email}"
+  project   = var.project_id
+  role      = "roles/secretmanager.secretAccessor"
+  secret_id = each.value
 }

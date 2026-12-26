@@ -133,20 +133,20 @@ variable "unsplash_access_key" {
   sensitive   = true
 }
 
-variable "gemini_api_key" {
-  description = "Gemini API key (shared across apps; consumers pass it through their Cloud Run env)"
-  type        = string
-  sensitive   = true
-}
-
-variable "hf_token" {
-  description = "Hugging Face access token (shared across apps that call ZeroGPU Spaces; stored per app in Secret Manager)"
-  type        = string
-  sensitive   = true
-}
-
 variable "devbox_alert_email" {
   description = "Address that receives dev box price and preemption alerts"
   type        = string
   sensitive   = true
+}
+
+variable "visual_claude_owner_email" {
+  description = "Google account email of the visual-claude owner"
+  sensitive   = true
+  type        = string
+}
+
+variable "visual_claude_owner_google_id" {
+  description = "Google identity of the visual-claude owner"
+  sensitive   = true
+  type        = string
 }
