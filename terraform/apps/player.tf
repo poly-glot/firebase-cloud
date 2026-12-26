@@ -222,3 +222,12 @@ resource "google_firebase_hosting_release" "player" {
   version_name = google_firebase_hosting_version.player.name
   message      = "Route all traffic to Cloud Run"
 }
+
+resource "google_firebase_hosting_custom_domain" "player" {
+  provider      = google-beta
+  project       = var.project_id
+  site_id       = google_firebase_hosting_site.player.site_id
+  custom_domain = "player.junaid.guru"
+
+  wait_dns_verification = false
+}
