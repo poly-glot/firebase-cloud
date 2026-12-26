@@ -276,12 +276,6 @@ resource "google_cloud_run_v2_job_iam_member" "player_import_ci_deploy" {
   member   = "serviceAccount:${module.player_identity.ci_cd_sa_email}"
 }
 
-resource "google_service_account_iam_member" "player_ci_acts_as_runtime" {
-  service_account_id = "projects/${var.project_id}/serviceAccounts/${module.player_identity.runtime_sa_email}"
-  role               = "roles/iam.serviceAccountUser"
-  member             = "serviceAccount:${module.player_identity.ci_cd_sa_email}"
-}
-
 resource "google_firebase_hosting_site" "player" {
   provider = google-beta
   project  = var.project_id
