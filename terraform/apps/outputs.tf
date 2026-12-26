@@ -890,3 +890,31 @@ output "zig_directory_snapshots_bucket" {
   description = "Bucket holding the zig-directory snapshot generations"
   value       = google_storage_bucket.zig_directory_snapshots.name
 }
+
+# ─────────────────────────────────────────────────────────────
+# player Outputs
+# ─────────────────────────────────────────────────────────────
+output "player_wif_provider" {
+  description = "WIF_PROVIDER for the kids-player repo GitHub secrets"
+  value       = module.player_identity.wif_provider
+}
+
+output "player_gcp_sa_email" {
+  description = "GCP_SA_EMAIL for the kids-player repo GitHub secrets"
+  value       = module.player_identity.ci_cd_sa_email
+}
+
+output "player_cloud_run_url" {
+  description = "Cloud Run service URL for player"
+  value       = google_cloud_run_v2_service.player.uri
+}
+
+output "player_data_bucket" {
+  description = "GCS bucket holding the player video library"
+  value       = google_storage_bucket.player_data.name
+}
+
+output "player_hosting_url" {
+  description = "Firebase Hosting URL for player"
+  value       = "https://${google_firebase_hosting_site.player.site_id}.web.app"
+}
