@@ -830,3 +830,8 @@ output "player_data_bucket" {
   description = "GCS bucket holding the player video library"
   value       = module.apps.player_data_bucket
 }
+
+output "player_hosting_url" {
+  description = "Firebase Hosting URL for player"
+  value       = module.apps.player_hosting_url
+}

@@ -877,3 +877,8 @@ output "player_data_bucket" {
   description = "GCS bucket holding the player video library"
   value       = google_storage_bucket.player_data.name
 }
+
+output "player_hosting_url" {
+  description = "Firebase Hosting URL for player"
+  value       = "https://${google_firebase_hosting_site.player.site_id}.web.app"
+}

@@ -34,6 +34,16 @@ resource "google_secret_manager_secret" "player_panel_password" {
   }
 }
 
+resource "random_password" "player_panel" {
+  length  = 24
+  special = false
+}
+
+resource "google_secret_manager_secret_version" "player_panel_password" {
+  secret      = google_secret_manager_secret.player_panel_password.id
+  secret_data = random_password.player_panel.result
+}
+
 resource "google_secret_manager_secret_iam_member" "player_panel_password_read" {
   project   = var.project_id
   secret_id = google_secret_manager_secret.player_panel_password.secret_id
@@ -229,6 +239,7 @@ resource "google_cloud_run_v2_service" "player" {
   depends_on = [
     google_cloud_run_v2_job_iam_member.player_import_runner,
     google_secret_manager_secret_iam_member.player_panel_password_read,
+    google_secret_manager_secret_version.player_panel_password,
     google_storage_bucket_iam_member.player_data_runtime_admin,
   ]
 }
@@ -269,4 +280,32 @@ resource "google_service_account_iam_member" "player_ci_acts_as_runtime" {
   service_account_id = "projects/${var.project_id}/serviceAccounts/${module.player_identity.runtime_sa_email}"
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${module.player_identity.ci_cd_sa_email}"
+}
+
+resource "google_firebase_hosting_site" "player" {
+  provider = google-beta
+  project  = var.project_id
+  site_id  = "player-junaid"
+}
+
+resource "google_firebase_hosting_version" "player" {
+  provider = google-beta
+  site_id  = google_firebase_hosting_site.player.site_id
+
+  config {
+    rewrites {
+      glob = "**"
+      run {
+        service_id = google_cloud_run_v2_service.player.name
+        region     = var.region
+      }
+    }
+  }
+}
+
+resource "google_firebase_hosting_release" "player" {
+  provider     = google-beta
+  site_id      = google_firebase_hosting_site.player.site_id
+  version_name = google_firebase_hosting_version.player.name
+  message      = "Route all traffic to Cloud Run"
 }
