@@ -1,6 +1,5 @@
 locals {
-  player_container_user   = 10001
-  player_largest_video_mb = "1024"
+  player_container_user = 10001
 }
 
 module "player_identity" {
@@ -65,72 +64,6 @@ resource "google_storage_bucket_iam_member" "player_data_runtime_admin" {
   member = "serviceAccount:${module.player_identity.runtime_sa_email}"
 }
 
-resource "google_cloud_run_v2_job" "player_import" {
-  provider = google-beta
-  project  = var.project_id
-  name     = "player-import"
-  location = var.region
-
-  deletion_protection = false
-
-  template {
-    template {
-      service_account = module.player_identity.runtime_sa_email
-      max_retries     = 0
-      timeout         = "3600s"
-
-      volumes {
-        name = "data"
-        gcs {
-          bucket    = google_storage_bucket.player_data.name
-          read_only = false
-          mount_options = [
-            "gid=${local.player_container_user}",
-            "uid=${local.player_container_user}",
-          ]
-        }
-      }
-
-      containers {
-        image = "us-docker.pkg.dev/cloudrun/container/job"
-
-        resources {
-          limits = {
-            cpu    = "2"
-            memory = "4Gi"
-          }
-        }
-
-        volume_mounts {
-          name       = "data"
-          mount_path = "/data"
-        }
-
-        env {
-          name  = "MAX_UPLOAD_MB"
-          value = local.player_largest_video_mb
-        }
-      }
-    }
-  }
-
-  lifecycle {
-    ignore_changes = [
-      template[0].template[0].containers[0].image,
-    ]
-  }
-
-  depends_on = [google_storage_bucket_iam_member.player_data_runtime_admin]
-}
-
-resource "google_cloud_run_v2_job_iam_member" "player_import_runner" {
-  project  = var.project_id
-  location = var.region
-  name     = google_cloud_run_v2_job.player_import.name
-  role     = "roles/run.jobsExecutorWithOverrides"
-  member   = "serviceAccount:${module.player_identity.runtime_sa_email}"
-}
-
 resource "google_cloud_run_v2_service" "player" {
   provider = google-beta
   project  = var.project_id
@@ -190,13 +123,8 @@ resource "google_cloud_run_v2_service" "player" {
       }
 
       env {
-        name  = "IMPORT_JOB"
-        value = google_cloud_run_v2_job.player_import.id
-      }
-
-      env {
         name  = "MAX_UPLOAD_MB"
-        value = local.player_largest_video_mb
+        value = "1024"
       }
 
       env {
@@ -237,7 +165,6 @@ resource "google_cloud_run_v2_service" "player" {
   }
 
   depends_on = [
-    google_cloud_run_v2_job_iam_member.player_import_runner,
     google_secret_manager_secret_iam_member.player_panel_password_read,
     google_secret_manager_secret_version.player_panel_password,
     google_storage_bucket_iam_member.player_data_runtime_admin,
@@ -264,14 +191,6 @@ resource "google_cloud_run_v2_service_iam_member" "player_ci_deploy" {
   project  = var.project_id
   location = var.region
   name     = google_cloud_run_v2_service.player.name
-  role     = "roles/run.developer"
-  member   = "serviceAccount:${module.player_identity.ci_cd_sa_email}"
-}
-
-resource "google_cloud_run_v2_job_iam_member" "player_import_ci_deploy" {
-  project  = var.project_id
-  location = var.region
-  name     = google_cloud_run_v2_job.player_import.name
   role     = "roles/run.developer"
   member   = "serviceAccount:${module.player_identity.ci_cd_sa_email}"
 }
