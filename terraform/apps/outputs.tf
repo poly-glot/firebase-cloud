@@ -918,3 +918,8 @@ output "player_hosting_url" {
   description = "Firebase Hosting URL for player"
   value       = "https://${google_firebase_hosting_site.player.site_id}.web.app"
 }
+
+output "player_custom_domain" {
+  description = "Custom domain for player"
+  value       = google_firebase_hosting_custom_domain.player.custom_domain
+}

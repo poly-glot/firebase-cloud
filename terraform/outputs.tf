@@ -875,3 +875,8 @@ output "player_hosting_url" {
   description = "Firebase Hosting URL for player"
   value       = module.apps.player_hosting_url
 }
+
+output "player_custom_domain" {
+  description = "Custom domain for player"
+  value       = module.apps.player_custom_domain
+}
