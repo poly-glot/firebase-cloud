@@ -854,3 +854,26 @@ output "pxml_hosting_url" {
   description = "pxml Firebase Hosting URL"
   value       = module.pxml_hosting.site_url
 }
+
+# ─────────────────────────────────────────────────────────────
+# player Outputs
+# ─────────────────────────────────────────────────────────────
+output "player_wif_provider" {
+  description = "WIF_PROVIDER for the kids-player repo GitHub secrets"
+  value       = module.player_identity.wif_provider
+}
+
+output "player_gcp_sa_email" {
+  description = "GCP_SA_EMAIL for the kids-player repo GitHub secrets"
+  value       = module.player_identity.ci_cd_sa_email
+}
+
+output "player_cloud_run_url" {
+  description = "Cloud Run service URL for player"
+  value       = google_cloud_run_v2_service.player.uri
+}
+
+output "player_data_bucket" {
+  description = "GCS bucket holding the player video library"
+  value       = google_storage_bucket.player_data.name
+}
