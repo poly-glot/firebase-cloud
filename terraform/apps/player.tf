@@ -64,6 +64,12 @@ resource "google_storage_bucket_iam_member" "player_data_runtime_admin" {
   member = "serviceAccount:${module.player_identity.runtime_sa_email}"
 }
 
+resource "google_service_account_iam_member" "player_runtime_signs_links" {
+  service_account_id = "projects/${var.project_id}/serviceAccounts/${module.player_identity.runtime_sa_email}"
+  role               = "roles/iam.serviceAccountTokenCreator"
+  member             = "serviceAccount:${module.player_identity.runtime_sa_email}"
+}
+
 resource "google_cloud_run_v2_service" "player" {
   provider = google-beta
   project  = var.project_id
