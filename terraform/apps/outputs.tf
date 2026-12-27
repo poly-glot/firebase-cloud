@@ -114,6 +114,21 @@ output "azadi_helidon_required_dns" {
   value       = google_firebase_hosting_custom_domain.azadi_helidon.required_dns_updates
 }
 
+output "azadi_rust_wif_provider" {
+  description = "WIF_PROVIDER for azadi-rust repo GitHub secrets"
+  value       = module.azadi_rust_identity.wif_provider
+}
+
+output "azadi_rust_gcp_sa_email" {
+  description = "GCP_SA_EMAIL for azadi-rust repo GitHub secrets"
+  value       = module.azadi_rust_identity.ci_cd_sa_email
+}
+
+output "azadi_rust_required_dns" {
+  description = "DNS records to add at Cloudflare for azadi-rust.junaid.guru"
+  value       = google_firebase_hosting_custom_domain.azadi_rust.required_dns_updates
+}
+
 # ── Amazing Landing Outputs ─────────────────────────────────
 output "amazing_landing_wif_provider" {
   description = "WIF_PROVIDER for amazing-landing repo GitHub secrets"
