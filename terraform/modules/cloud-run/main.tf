@@ -56,6 +56,14 @@ resource "google_cloud_run_v2_service" "default" {
       startup_probe {
         http_get {
           path = var.health_path
+
+          dynamic "http_headers" {
+            for_each = var.probe_headers
+            content {
+              name  = http_headers.key
+              value = http_headers.value
+            }
+          }
         }
         initial_delay_seconds = var.startup_probe.initial_delay_seconds
         period_seconds        = var.startup_probe.period_seconds
@@ -66,6 +74,14 @@ resource "google_cloud_run_v2_service" "default" {
       liveness_probe {
         http_get {
           path = var.health_path
+
+          dynamic "http_headers" {
+            for_each = var.probe_headers
+            content {
+              name  = http_headers.key
+              value = http_headers.value
+            }
+          }
         }
         period_seconds    = 30
         failure_threshold = 3
