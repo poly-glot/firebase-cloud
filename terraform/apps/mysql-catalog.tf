@@ -11,6 +11,7 @@ locals {
   mysql_apps = {
     academy            = module.academy.db_app_entry
     "airport-drupal"   = module.airport_drupal.db_app_entry
+    "azadi-rust"       = module.azadi_rust_db.app_entry
     boxes              = module.boxes.db_app_entry
     careerpost         = module.careerpost_db.app_entry
     cms                = module.cms_db.app_entry
