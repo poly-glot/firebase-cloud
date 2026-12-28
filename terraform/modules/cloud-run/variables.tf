@@ -73,6 +73,12 @@ variable "health_path" {
   default     = "/api/health"
 }
 
+variable "probe_headers" {
+  description = "Headers sent with the startup and liveness probes, for an app that answers only to its own host name"
+  type        = map(string)
+  default     = {}
+}
+
 variable "startup_probe" {
   description = "Startup-probe schedule. Defaults preserve the original behaviour; override per-app to tune cold-start readiness."
   type = object({
