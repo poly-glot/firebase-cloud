@@ -1,5 +1,10 @@
 locals {
-  visual_claude_box_zone = sort(keys(google_compute_instance.devbox))[0]
+  visual_claude_box_env = [
+    for zone in reverse(sort(keys(google_compute_instance.devbox))) : {
+      DEVBOX_INSTANCE = google_compute_instance.devbox[zone].name
+      DEVBOX_ZONE     = zone
+    }
+  ]
 
   visual_claude_data_members = {
     box     = google_service_account.devbox.email
@@ -157,17 +162,15 @@ module "visual_claude_cloud_run" {
 
   allow_unauthenticated = true
 
-  env_vars = {
+  env_vars = merge({
     BOX_SERVICE_ACCOUNT = google_service_account.devbox.email
-    DEVBOX_INSTANCE     = google_compute_instance.devbox[local.visual_claude_box_zone].name
-    DEVBOX_ZONE         = local.visual_claude_box_zone
     FIREBASE_PROJECT_ID = var.project_id
     FIRESTORE_DATABASE  = module.visual_claude_firestore.database_name
     OWNER_EMAIL         = var.visual_claude_owner_email
     OWNER_GOOGLE_ID     = var.visual_claude_owner_google_id
     PICTURES_BUCKET     = google_storage_bucket.visual_claude_pictures.name
     PUBLIC_RUN_URL      = "https://visual-claude-4peyon4phq-ew.a.run.app"
-  }
+  }, local.visual_claude_box_env...)
 
   health_path           = "/api/health"
   max_instances         = 1

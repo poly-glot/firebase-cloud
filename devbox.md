@@ -2,6 +2,9 @@
 
 A spot VM for day-to-day development, defined in `terraform/apps/devbox.tf`.
 
+`devbox_zones` is empty, so no VM or disk exists. "Remove it and bring it back" below restores the box from its
+kept snapshot. The commands in this file apply once it is back.
+
 - **Machine:** `c3-standard-8` (8 vCPU, 32 GiB) in Milan, `europe-west8-b`. The
   spot price was $33.88 a month on 2026-12-13.
 - **Disks:** a 30 GiB boot disk that can be thrown away, and a 100 GiB pd-ssd
@@ -139,6 +142,39 @@ month.
 
 4. When the new box works, remove the old zone from `devbox_zones` in another
    pull request. Merging it deletes the old VM and its disk.
+
+## Remove it and bring it back
+
+A stopped VM still pays for its disks: 160 GiB of pd-ssd cost about £0.78 a day in December 2026. When the box is
+not needed for a while, keep one snapshot and remove the rest.
+
+1. Take the snapshot, and wait until it is `READY`. Do this before the merge in step 2, because merging deletes
+   the data disk:
+
+   ```sh
+   gcloud compute snapshots create devbox-keep-$(date +%Y%m%d%H%M) \
+     --source-disk devbox-data-europe-west8-b --source-disk-zone europe-west8-b \
+     --storage-location eu
+   gcloud compute snapshots list --filter="name~^devbox-keep" --format="table(name,status,diskSizeGb,storageBytes)"
+   ```
+
+2. Set `devbox_zones = {}` in a pull request and merge it. The pipeline deletes the VM, its boot disk, the data disk
+   and the snapshot schedule. Anything only on the boot disk is lost. The secrets, service accounts and firewall
+   rules stay.
+
+3. To bring it back, set the zone to the snapshot's name in another pull request and merge it:
+
+   ```hcl
+   devbox_zones = {
+     "europe-west8-b" = "devbox-keep-202612312359"
+   }
+   ```
+
+Snapshots left by the schedule are no longer expired once the schedule is gone. Delete them by hand after the
+`devbox-keep` snapshot is `READY`.
+
+visual-claude cannot start a box while none exists. Terraform leaves `DEVBOX_INSTANCE` and `DEVBOX_ZONE` off its
+service, and sets them again when the box returns.
 
 ## Operator account
 

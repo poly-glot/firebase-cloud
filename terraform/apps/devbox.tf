@@ -20,9 +20,7 @@ locals {
     }
   }
 
-  devbox_zones = {
-    "europe-west8-b" = null
-  }
+  devbox_zones = {}
 
   devbox_sites = {
     for zone, snapshot in local.devbox_zones : zone => merge(
