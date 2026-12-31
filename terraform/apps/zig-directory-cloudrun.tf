@@ -16,6 +16,9 @@ locals {
     FIRESTORE_PROJECT  = var.project_id
   }
 
+  zig_directory_domain = "directory.junaid.guru"
+  zig_directory_url    = "https://${local.zig_directory_domain}"
+
   zig_directory_service_size = {
     vcpu       = 1
     memory_gib = 0.5
@@ -90,7 +93,7 @@ resource "google_firebase_hosting_custom_domain" "zig_directory" {
   provider      = google-beta
   project       = var.project_id
   site_id       = module.zig_directory_hosting.site_id
-  custom_domain = "directory.junaid.guru"
+  custom_domain = local.zig_directory_domain
 
   wait_dns_verification = false
 }
@@ -272,6 +275,39 @@ resource "google_secret_manager_secret_iam_member" "zig_directory_seed_admin_pas
   member    = "serviceAccount:${module.zig_directory_identity.runtime_sa_email}"
 }
 
+# Signs the access tokens of MCP clients. The web front derives the
+# public key it serves from this one. A new key ends every issued
+# access token; clients then refresh or sign in again.
+resource "tls_private_key" "zig_directory_mcp_jwt" {
+  algorithm = "RSA"
+  rsa_bits  = 2048
+}
+
+resource "google_secret_manager_secret" "zig_directory_mcp_jwt_private_key" {
+  project   = var.project_id
+  secret_id = "zig-directory-mcp-jwt-private-key"
+
+  replication {
+    auto {}
+  }
+
+  labels = {
+    app = "zig-directory"
+  }
+}
+
+resource "google_secret_manager_secret_version" "zig_directory_mcp_jwt_private_key" {
+  secret      = google_secret_manager_secret.zig_directory_mcp_jwt_private_key.id
+  secret_data = tls_private_key.zig_directory_mcp_jwt.private_key_pem_pkcs8
+}
+
+resource "google_secret_manager_secret_iam_member" "zig_directory_mcp_jwt_private_key_read" {
+  project   = var.project_id
+  secret_id = google_secret_manager_secret.zig_directory_mcp_jwt_private_key.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${module.zig_directory_identity.runtime_sa_email}"
+}
+
 module "zig_directory_web" {
   source = "../modules/cloud-run"
 
@@ -289,6 +325,8 @@ module "zig_directory_web" {
     GOOGLE_ID_TOKENS    = "1"
     KV_PATH             = "/tmp/kv.sqlite"
     FACTS_URL           = module.zig_directory_facts.service_url
+    MCP_RESOURCE_URL    = "${local.zig_directory_url}/mcp"
+    OAUTH_ISSUER_URL    = "${local.zig_directory_url}/auth"
     READER_URL          = module.zig_directory_reader.service_url
     SEARCH_URL          = module.zig_directory_search.service_url
     SEED_ADMIN_EMAIL    = "admin@directory.junaid.guru"
@@ -297,12 +335,15 @@ module "zig_directory_web" {
   })
 
   secret_env_vars = {
-    SEED_ADMIN_PASSWORD = google_secret_manager_secret.zig_directory_seed_admin_password.secret_id
+    MCP_JWT_PRIVATE_KEY_PEM = google_secret_manager_secret.zig_directory_mcp_jwt_private_key.secret_id
+    SEED_ADMIN_PASSWORD     = google_secret_manager_secret.zig_directory_seed_admin_password.secret_id
   }
 
   depends_on = [
     module.zig_directory_identity,
+    google_secret_manager_secret_iam_member.zig_directory_mcp_jwt_private_key_read,
     google_secret_manager_secret_iam_member.zig_directory_seed_admin_password_read,
+    google_secret_manager_secret_version.zig_directory_mcp_jwt_private_key,
     google_secret_manager_secret_version.zig_directory_seed_admin_password,
   ]
 }
