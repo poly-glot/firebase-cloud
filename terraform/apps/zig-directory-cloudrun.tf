@@ -86,6 +86,15 @@ module "zig_directory_hosting" {
   site_id    = "zig-directory"
 }
 
+resource "google_firebase_hosting_custom_domain" "zig_directory" {
+  provider      = google-beta
+  project       = var.project_id
+  site_id       = module.zig_directory_hosting.site_id
+  custom_domain = "directory.junaid.guru"
+
+  wait_dns_verification = false
+}
+
 resource "google_storage_bucket" "zig_directory_snapshots" {
   project                     = var.project_id
   name                        = "${var.project_id}-zig-directory-snapshots"

@@ -896,6 +896,16 @@ output "zig_directory_hosting_url" {
   value       = module.zig_directory_hosting.site_url
 }
 
+output "zig_directory_custom_domain" {
+  description = "Custom domain for zig-directory"
+  value       = google_firebase_hosting_custom_domain.zig_directory.custom_domain
+}
+
+output "zig_directory_required_dns" {
+  description = "DNS records required at the registrar to verify and serve the zig-directory custom domain"
+  value       = google_firebase_hosting_custom_domain.zig_directory.required_dns_updates
+}
+
 output "zig_directory_web_url" {
   description = "zig-directory web front Cloud Run URL"
   value       = module.zig_directory_web.service_url
