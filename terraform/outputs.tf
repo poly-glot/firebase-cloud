@@ -895,3 +895,13 @@ output "player_custom_domain" {
   description = "Custom domain for player"
   value       = module.apps.player_custom_domain
 }
+
+output "zig_directory_custom_domain" {
+  description = "Custom domain for zig-directory"
+  value       = module.apps.zig_directory_custom_domain
+}
+
+output "zig_directory_required_dns" {
+  description = "DNS records required at the registrar to verify and serve the zig-directory custom domain"
+  value       = module.apps.zig_directory_required_dns
+}
