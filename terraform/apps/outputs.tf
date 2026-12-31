@@ -129,6 +129,16 @@ output "azadi_rust_required_dns" {
   value       = google_firebase_hosting_custom_domain.azadi_rust.required_dns_updates
 }
 
+output "cdc_directory_wif_provider" {
+  description = "WIF_PROVIDER for zig-cdc-directory repo GitHub secrets"
+  value       = module.cdc_directory_identity.wif_provider
+}
+
+output "cdc_directory_gcp_sa_email" {
+  description = "GCP_SA_EMAIL for zig-cdc-directory repo GitHub secrets"
+  value       = module.cdc_directory_identity.ci_cd_sa_email
+}
+
 # ── Amazing Landing Outputs ─────────────────────────────────
 output "amazing_landing_wif_provider" {
   description = "WIF_PROVIDER for amazing-landing repo GitHub secrets"
