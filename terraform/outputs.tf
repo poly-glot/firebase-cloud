@@ -152,6 +152,16 @@ output "azadi_rust_required_dns" {
   value       = module.apps.azadi_rust_required_dns
 }
 
+output "cdc_directory_wif_provider" {
+  description = "WIF_PROVIDER for zig-cdc-directory repo GitHub secrets"
+  value       = module.apps.cdc_directory_wif_provider
+}
+
+output "cdc_directory_gcp_sa_email" {
+  description = "GCP_SA_EMAIL for zig-cdc-directory repo GitHub secrets"
+  value       = module.apps.cdc_directory_gcp_sa_email
+}
+
 # ── Amazing Landing ─────────────────────────────────────────
 output "amazing_landing_wif_provider" {
   description = "WIF_PROVIDER for amazing-landing repo GitHub secrets"

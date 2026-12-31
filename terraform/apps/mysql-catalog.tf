@@ -14,6 +14,7 @@ locals {
     "azadi-rust"       = module.azadi_rust_db.app_entry
     boxes              = module.boxes.db_app_entry
     careerpost         = module.careerpost_db.app_entry
+    "cdc-directory"    = module.cdc_directory_db.app_entry
     cms                = module.cms_db.app_entry
     flyvipcms          = module.flyvipcms_db.app_entry
     "flyvipcms-net"    = module.flyvipcms_net_db.app_entry
