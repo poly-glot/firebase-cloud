@@ -77,6 +77,11 @@ resource "google_cloud_run_v2_service" "wordpress_sample" {
   deletion_protection = false
   ingress             = "INGRESS_TRAFFIC_ALL"
 
+  scaling {
+    manual_instance_count = 0
+    min_instance_count    = 0
+  }
+
   template {
     service_account                  = module.wordpress_sample_identity.runtime_sa_email
     max_instance_request_concurrency = 8
