@@ -934,16 +934,6 @@ output "zig_directory_snapshots_bucket" {
 # ─────────────────────────────────────────────────────────────
 # player Outputs
 # ─────────────────────────────────────────────────────────────
-output "player_wif_provider" {
-  description = "WIF_PROVIDER for the kids-player repo GitHub secrets"
-  value       = module.player_identity.wif_provider
-}
-
-output "player_gcp_sa_email" {
-  description = "GCP_SA_EMAIL for the kids-player repo GitHub secrets"
-  value       = module.player_identity.ci_cd_sa_email
-}
-
 output "player_data_bucket" {
   description = "GCS bucket holding the player video library"
   value       = google_storage_bucket.player_data.name
