@@ -948,3 +948,13 @@ output "player_data_bucket" {
   description = "GCS bucket holding the player video library"
   value       = google_storage_bucket.player_data.name
 }
+
+output "cdc_directory_custom_domain" {
+  description = "Custom domain for cdc-directory"
+  value       = google_firebase_hosting_custom_domain.cdc_directory.custom_domain
+}
+
+output "cdc_directory_required_dns" {
+  description = "DNS records required at the registrar to verify and serve the cdc-directory custom domain"
+  value       = google_firebase_hosting_custom_domain.cdc_directory.required_dns_updates
+}
