@@ -33,6 +33,7 @@ locals {
   }
 
   cdc_directory_env = {
+    DEMO_REBUILD_INTERVAL                      = "PT1H"
     DEMO_RESET_AFTER                           = "PT1H"
     DOCKER_URL                                 = ""
     ELASTICSEARCH_URL                          = "https://elasticsearch.junaid.guru"
