@@ -32,6 +32,7 @@ locals {
   }
 
   cdc_directory_env = {
+    DEMO_RESET_AFTER                           = "PT1H"
     DOCKER_URL                                 = ""
     ELASTICSEARCH_URL                          = "https://elasticsearch.junaid.guru"
     MYSQL_PORT                                 = "3306"
@@ -55,6 +56,22 @@ resource "google_secret_manager_secret_iam_member" "cdc_directory_es_api_key_rea
   secret_id = google_secret_manager_secret.cdc_directory_es_api_key.secret_id
 }
 
+module "cdc_directory_hosting" {
+  source = "../modules/hosting"
+
+  project_id = var.project_id
+  site_id    = "cdc-directory"
+}
+
+resource "google_firebase_hosting_custom_domain" "cdc_directory" {
+  provider      = google-beta
+  project       = var.project_id
+  site_id       = module.cdc_directory_hosting.site_id
+  custom_domain = "cdc.junaid.guru"
+
+  wait_dns_verification = false
+}
+
 module "cdc_directory_cloud_run" {
   source = "../modules/cloud-run"
 
@@ -64,7 +81,6 @@ module "cdc_directory_cloud_run" {
   service_account_email = module.cdc_directory_identity.runtime_sa_email
   memory                = "2Gi"
   max_instances         = 1
-  allow_unauthenticated = false
   health_path           = "/css/tokens.css"
   env_vars              = local.cdc_directory_env
   secret_env_vars       = local.cdc_directory_secrets

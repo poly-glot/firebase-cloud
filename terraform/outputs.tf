@@ -895,3 +895,13 @@ output "zig_directory_required_dns" {
   description = "DNS records required at the registrar to verify and serve the zig-directory custom domain"
   value       = module.apps.zig_directory_required_dns
 }
+
+output "cdc_directory_custom_domain" {
+  description = "Custom domain for cdc-directory"
+  value       = module.apps.cdc_directory_custom_domain
+}
+
+output "cdc_directory_required_dns" {
+  description = "DNS records required at the registrar to verify and serve the cdc-directory custom domain"
+  value       = module.apps.cdc_directory_required_dns
+}
