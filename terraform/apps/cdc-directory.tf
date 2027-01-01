@@ -26,6 +26,7 @@ module "cdc_directory_db" {
 locals {
   cdc_directory_secrets = {
     ELASTICSEARCH_API_KEY = google_secret_manager_secret.cdc_directory_es_api_key.secret_id
+    KUBERNETES_TOKEN      = google_secret_manager_secret.cdc_directory_kubernetes_token.secret_id
     MYSQL_HOST            = "db-host"
     MYSQL_PASSWORD        = "cdc-directory-db-pass"
     MYSQL_USER            = "cdc-directory-db-user"
@@ -35,6 +36,8 @@ locals {
     DEMO_RESET_AFTER                           = "PT1H"
     DOCKER_URL                                 = ""
     ELASTICSEARCH_URL                          = "https://elasticsearch.junaid.guru"
+    KUBERNETES_CA                              = file("${path.module}/oke-ca.pem")
+    KUBERNETES_URL                             = "https://141.147.109.90:6443"
     MYSQL_PORT                                 = "3306"
     SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE = "5"
     SPRING_DATASOURCE_HIKARI_MAX_LIFETIME      = "300000"
@@ -54,6 +57,21 @@ resource "google_secret_manager_secret_iam_member" "cdc_directory_es_api_key_rea
   project   = var.project_id
   role      = "roles/secretmanager.secretAccessor"
   secret_id = google_secret_manager_secret.cdc_directory_es_api_key.secret_id
+}
+
+resource "google_secret_manager_secret" "cdc_directory_kubernetes_token" {
+  project   = var.project_id
+  secret_id = "cdc-directory-kubernetes-token"
+  replication {
+    auto {}
+  }
+}
+
+resource "google_secret_manager_secret_iam_member" "cdc_directory_kubernetes_token_read" {
+  member    = "serviceAccount:${module.cdc_directory_identity.runtime_sa_email}"
+  project   = var.project_id
+  role      = "roles/secretmanager.secretAccessor"
+  secret_id = google_secret_manager_secret.cdc_directory_kubernetes_token.secret_id
 }
 
 module "cdc_directory_hosting" {
@@ -92,5 +110,9 @@ module "cdc_directory_cloud_run" {
     timeout_seconds       = 3
   }
 
-  depends_on = [module.cdc_directory_db, google_secret_manager_secret_iam_member.cdc_directory_es_api_key_read]
+  depends_on = [
+    module.cdc_directory_db,
+    google_secret_manager_secret_iam_member.cdc_directory_es_api_key_read,
+    google_secret_manager_secret_iam_member.cdc_directory_kubernetes_token_read,
+  ]
 }
