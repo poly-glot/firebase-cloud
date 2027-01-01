@@ -162,6 +162,11 @@ output "cdc_directory_gcp_sa_email" {
   value       = module.apps.cdc_directory_gcp_sa_email
 }
 
+output "cdc_directory_cloud_run_url" {
+  description = "Cloud Run service URL for the CDC directory"
+  value       = module.apps.cdc_directory_cloud_run_url
+}
+
 # ── Amazing Landing ─────────────────────────────────────────
 output "amazing_landing_wif_provider" {
   description = "WIF_PROVIDER for amazing-landing repo GitHub secrets"

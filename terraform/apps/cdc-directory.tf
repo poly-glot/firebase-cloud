@@ -22,3 +22,59 @@ module "cdc_directory_db" {
   database_name    = "directory"
   runtime_sa_email = module.cdc_directory_identity.runtime_sa_email
 }
+
+locals {
+  cdc_directory_secrets = {
+    ELASTICSEARCH_API_KEY = google_secret_manager_secret.cdc_directory_es_api_key.secret_id
+    MYSQL_HOST            = "db-host"
+    MYSQL_PASSWORD        = "cdc-directory-db-pass"
+    MYSQL_USER            = "cdc-directory-db-user"
+  }
+
+  cdc_directory_env = {
+    DOCKER_URL                                 = ""
+    ELASTICSEARCH_URL                          = "https://elasticsearch.junaid.guru"
+    MYSQL_PORT                                 = "3306"
+    SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE = "5"
+    SPRING_DATASOURCE_HIKARI_MAX_LIFETIME      = "300000"
+  }
+}
+
+resource "google_secret_manager_secret" "cdc_directory_es_api_key" {
+  project   = var.project_id
+  secret_id = "cdc-directory-es-api-key"
+  replication {
+    auto {}
+  }
+}
+
+resource "google_secret_manager_secret_iam_member" "cdc_directory_es_api_key_read" {
+  member    = "serviceAccount:${module.cdc_directory_identity.runtime_sa_email}"
+  project   = var.project_id
+  role      = "roles/secretmanager.secretAccessor"
+  secret_id = google_secret_manager_secret.cdc_directory_es_api_key.secret_id
+}
+
+module "cdc_directory_cloud_run" {
+  source = "../modules/cloud-run"
+
+  project_id            = var.project_id
+  region                = var.region
+  service_name          = "cdc-directory"
+  service_account_email = module.cdc_directory_identity.runtime_sa_email
+  memory                = "2Gi"
+  max_instances         = 1
+  allow_unauthenticated = false
+  health_path           = "/css/tokens.css"
+  env_vars              = local.cdc_directory_env
+  secret_env_vars       = local.cdc_directory_secrets
+
+  startup_probe = {
+    initial_delay_seconds = 5
+    period_seconds        = 10
+    failure_threshold     = 12
+    timeout_seconds       = 3
+  }
+
+  depends_on = [module.cdc_directory_db, google_secret_manager_secret_iam_member.cdc_directory_es_api_key_read]
+}

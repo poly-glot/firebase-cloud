@@ -9,6 +9,7 @@ locals {
     boxes              = ["boxes"]
     c2pa-demo          = ["c2pa-demo"]
     careerpost         = ["careerpost"]
+    cdc-directory      = ["cdc-directory"]
     cms                = ["cms"]
     flyvipcms          = ["flyvipcms"]
     flyvipcms-net      = ["flyvipcms-net"]
@@ -108,6 +109,8 @@ resource "google_cloud_run_v2_service_iam_member" "deployer" {
   name     = each.key
   project  = var.project_id
   role     = "roles/run.admin"
+
+  depends_on = [module.cdc_directory_cloud_run]
 }
 
 resource "google_cloud_run_v2_job_iam_member" "deployer" {
