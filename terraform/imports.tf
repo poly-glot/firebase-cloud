@@ -86,6 +86,11 @@ import {
   id = "projects/firebase-cloud-491613/secrets/airport-web-revalidate-secret"
 }
 
+import {
+  to = module.apps.google_secret_manager_secret.cdc_directory_es_api_key
+  id = "projects/firebase-cloud-491613/secrets/cdc-directory-es-api-key"
+}
+
 # ticketlist: the four SLO burn-rate alert policies were created by the app repo's
 # monitoring scripts (2026-07-23 / 2026-10-24). Their ids are referenced by the app's
 # deploy and nightly-stress snoozes, so they are adopted rather than recreated.
