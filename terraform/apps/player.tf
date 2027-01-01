@@ -3,22 +3,16 @@ locals {
   player_oke_member  = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.oke.name}/subject/${local.player_oke_subject}"
 }
 
-module "player_identity" {
-  source = "../modules/app-identity"
+resource "google_service_account" "player_runtime" {
+  project      = var.project_id
+  account_id   = "player-runtime"
+  display_name = "player Cloud Run Runtime"
+  description  = "Runtime identity for player on Cloud Run"
+}
 
-  project_id    = var.project_id
-  app_name      = "player"
-  github_org    = var.github_org
-  github_repo   = "kids-player"
-  wif_pool_id   = var.wif_pool_id
-  wif_pool_name = var.wif_pool_name
-
-  ci_cd_roles = []
-
-  runtime_roles = [
-    "roles/logging.logWriter",
-    "roles/monitoring.metricWriter",
-  ]
+moved {
+  from = module.player_identity.google_service_account.runtime
+  to   = google_service_account.player_runtime
 }
 
 resource "google_secret_manager_secret" "player_panel_password" {
@@ -65,7 +59,7 @@ resource "google_storage_bucket" "player_data" {
 resource "google_storage_bucket_iam_member" "player_data_runtime_admin" {
   bucket = google_storage_bucket.player_data.name
   role   = "roles/storage.objectUser"
-  member = "serviceAccount:${module.player_identity.runtime_sa_email}"
+  member = "serviceAccount:${google_service_account.player_runtime.email}"
 }
 
 resource "google_iam_workload_identity_pool" "oke" {
@@ -101,7 +95,7 @@ resource "google_storage_bucket_iam_member" "player_data_oke_admin" {
 }
 
 resource "google_service_account_iam_member" "player_oke_signs_links" {
-  service_account_id = "projects/${var.project_id}/serviceAccounts/${module.player_identity.runtime_sa_email}"
+  service_account_id = "projects/${var.project_id}/serviceAccounts/${google_service_account.player_runtime.email}"
   role               = "roles/iam.serviceAccountTokenCreator"
   member             = local.player_oke_member
 }

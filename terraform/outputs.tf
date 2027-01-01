@@ -881,16 +881,6 @@ output "visual_claude_web_config" {
   value       = module.apps.visual_claude_web_config
 }
 
-output "player_wif_provider" {
-  description = "WIF_PROVIDER for the kids-player repo GitHub secrets"
-  value       = module.apps.player_wif_provider
-}
-
-output "player_gcp_sa_email" {
-  description = "GCP_SA_EMAIL for the kids-player repo GitHub secrets"
-  value       = module.apps.player_gcp_sa_email
-}
-
 output "player_data_bucket" {
   description = "GCS bucket holding the player video library"
   value       = module.apps.player_data_bucket
