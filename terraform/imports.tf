@@ -91,11 +91,6 @@ import {
   id = "projects/firebase-cloud-491613/secrets/cdc-directory-es-api-key"
 }
 
-import {
-  to = module.apps.google_secret_manager_secret.cdc_directory_kubernetes_token
-  id = "projects/firebase-cloud-491613/secrets/cdc-directory-kubernetes-token"
-}
-
 # ticketlist: the four SLO burn-rate alert policies were created by the app repo's
 # monitoring scripts (2026-07-23 / 2026-10-24). Their ids are referenced by the app's
 # deploy and nightly-stress snoozes, so they are adopted rather than recreated.
