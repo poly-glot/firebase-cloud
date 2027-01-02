@@ -66,5 +66,12 @@ module "azadi_go_cloud_run" {
     AZADI_ENCRYPTION_SALT       = var.azadi_encryption_salt
   }
 
+  startup_probe = {
+    failure_threshold     = 30
+    initial_delay_seconds = 0
+    period_seconds        = 1
+    timeout_seconds       = 1
+  }
+
   depends_on = [module.azadi_go_identity]
 }

@@ -92,6 +92,13 @@ module "azadi_rust_cloud_run" {
   env_vars              = local.azadi_rust_env
   secret_env_vars       = local.azadi_rust_secrets
 
+  startup_probe = {
+    failure_threshold     = 30
+    initial_delay_seconds = 0
+    period_seconds        = 1
+    timeout_seconds       = 1
+  }
+
   depends_on = [google_secret_manager_secret_iam_member.azadi_rust_runtime_read]
 }
 

@@ -65,6 +65,13 @@ module "azadi_cloud_run" {
     AZADI_SEED_DATA             = "true"
   }
 
+  startup_probe = {
+    failure_threshold     = 30
+    initial_delay_seconds = 0
+    period_seconds        = 1
+    timeout_seconds       = 1
+  }
+
   depends_on = [module.azadi_identity]
 }
 

@@ -90,6 +90,13 @@ module "azadi_helidon_cloud_run" {
   env_vars              = local.azadi_helidon_env
   secret_env_vars       = local.azadi_helidon_secrets
 
+  startup_probe = {
+    failure_threshold     = 30
+    initial_delay_seconds = 0
+    period_seconds        = 1
+    timeout_seconds       = 1
+  }
+
   depends_on = [module.azadi_helidon_identity, google_secret_manager_secret.azadi_helidon]
 }
 
