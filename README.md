@@ -249,6 +249,23 @@ gh secret set GCP_SA_EMAIL -R YOUR_ORG/new-app-repo \
 
 ---
 
+## Apps That Moved off Cloud Run
+
+### cdc-directory
+
+`https://cdc.junaid.guru` runs on the OCI Kubernetes cluster. The manifests and the deploy are in `poly-glot/zig-cdc-directory`. The database `directory` is the one the app used on Cloud Run, so `terraform/apps/cdc-directory.tf` keeps what the database and the cluster's secrets depend on:
+
+| Kept                                                         | Why                                                                                               |
+|--------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
+| `cdc-directory` in `terraform/apps/mysql-catalog.tf`         | `terraform/06-mysql-apps` in `poly-glot/personal-cloud` creates a database and a user per entry   |
+| `cdc_directory_db` and its secrets `cdc-directory-db-*`      | `personal-cloud` looks up all three, and the cluster's database password is a copy of `-db-pass`  |
+| `cdc-directory-es-api-key`                                   | The cluster's Elasticsearch key is a copy of it                                                   |
+| The account `cdc-directory-runtime`                          | The catalog entry and the access rules in `cdc_directory_db` name it. Nothing signs in as it      |
+
+**Never remove the catalog entry while the app is live.** The next `personal-cloud` run, which every merge that changes `terraform/` starts, would drop the database `directory` and its user.
+
+---
+
 ## Importing Existing Resources
 
 If you already have resources created manually or from another Terraform state:

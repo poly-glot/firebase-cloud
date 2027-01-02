@@ -129,21 +129,6 @@ output "azadi_rust_required_dns" {
   value       = google_firebase_hosting_custom_domain.azadi_rust.required_dns_updates
 }
 
-output "cdc_directory_wif_provider" {
-  description = "WIF_PROVIDER for zig-cdc-directory repo GitHub secrets"
-  value       = module.cdc_directory_identity.wif_provider
-}
-
-output "cdc_directory_gcp_sa_email" {
-  description = "GCP_SA_EMAIL for zig-cdc-directory repo GitHub secrets"
-  value       = module.cdc_directory_identity.ci_cd_sa_email
-}
-
-output "cdc_directory_cloud_run_url" {
-  description = "Cloud Run service URL for the CDC directory"
-  value       = module.cdc_directory_cloud_run.service_url
-}
-
 # ── Amazing Landing Outputs ─────────────────────────────────
 output "amazing_landing_wif_provider" {
   description = "WIF_PROVIDER for amazing-landing repo GitHub secrets"
@@ -937,14 +922,4 @@ output "zig_directory_snapshots_bucket" {
 output "player_data_bucket" {
   description = "GCS bucket holding the player video library"
   value       = google_storage_bucket.player_data.name
-}
-
-output "cdc_directory_custom_domain" {
-  description = "Custom domain for cdc-directory"
-  value       = google_firebase_hosting_custom_domain.cdc_directory.custom_domain
-}
-
-output "cdc_directory_required_dns" {
-  description = "DNS records required at the registrar to verify and serve the cdc-directory custom domain"
-  value       = google_firebase_hosting_custom_domain.cdc_directory.required_dns_updates
 }
